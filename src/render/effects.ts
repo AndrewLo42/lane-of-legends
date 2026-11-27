@@ -126,6 +126,23 @@ export class EffectsView {
         const cloth = flag.getObjectByName('cloth') as THREE.Mesh | undefined;
         if (cloth) cloth.rotation.y = Math.sin(performance.now() / 260 + z.id) * 0.25;
       }
+      const mine = v.g.getObjectByName('mine');
+      if (mine) {
+        // Tossed from Nobbin in an arc over its first moments; armed (ring lit, fuse fizzing) after 0.75s.
+        const age = (this.world.tick - z.start) / TICK_HZ;
+        const k = Math.min(1, age / 0.5);
+        const owner = this.world.get(z.ownerId);
+        const from = v.from ?? (v.from = owner ? { x: owner.pos.x - z.pos.x, y: owner.pos.y - z.pos.y } : { x: 0, y: 0 });
+        mine.position.set(from.x * (1 - k), Math.sin(Math.PI * k) * 2.2, from.y * (1 - k));
+        const armed = age >= 0.75;
+        const spark = mine.getObjectByName('spark');
+        if (spark) spark.visible = armed && Math.sin(performance.now() / 70 + z.id) > -0.3;
+        const warn = v.g.getObjectByName('warn');
+        if (warn) {
+          warn.visible = k >= 1;
+          ((warn as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = armed ? 0.6 + Math.sin(performance.now() / 120) * 0.3 : 0.25;
+        }
+      }
       const hand = v.g.getObjectByName('hand');
       if (hand) hand.rotation.y -= dt * (z.kind === 'stasis' ? 1.2 : z.kind === 'maelstrom' ? 2.5 : 4);
       const timer = v.g.getObjectByName('timer') as THREE.Mesh | undefined;
@@ -257,6 +274,21 @@ export class EffectsView {
         pillar.position.set(Math.cos(a) * z.radius * 0.9, 0.8, Math.sin(a) * z.radius * 0.9);
         g.add(pillar);
       }
+    } else if (z.kind === 'mine') {
+      // Nobbin's Carpet Bomb: a black bomb tossed in from him, half sunk in the dirt, with a warning ring
+      // that lights up (and a fuse spark) once it's armed.
+      const bomb = new THREE.Group();
+      bomb.name = 'mine';
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 9), new THREE.MeshStandardMaterial({ color: 0x24242b, roughness: 0.45, metalness: 0.4 }));
+      ball.position.y = 0.2;
+      const spark = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd36b, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      spark.name = 'spark';
+      spark.position.set(0.08, 0.58, 0);
+      bomb.add(ball, spark);
+      const warn = ringShape(z.radius, 0.06, basic(0xff7a2e, 0.85)); // not mat(): its pulse is driven below, not the zone fade
+      warn.name = 'warn';
+      warn.position.y = 0.04;
+      g.add(bomb, warn);
     } else if (z.kind === 'net') {
       // Fennick's Snare Shot: a rope net spread on the ground, weighted at the edge, with a ring
       // counting down to the root.
@@ -514,6 +546,37 @@ export class EffectsView {
         add(r, 0.45, (k) => {
           fade(r, 0.85)(k);
           r.scale.setScalar(0.4 + k * 0.8);
+        });
+        break;
+      }
+      // ---- Nobbin ----
+      case 'boom': {
+        // A bomb going off: a hot flash, a fireball swelling and fading, and a ring of soot rolling out.
+        const radius = fx.radius ?? 2;
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.6, 16, 10), basic(0xffb347, 0.85));
+        ball.position.y = 0.5;
+        add(ball, 0.35, (k) => {
+          fade(ball, 0.85)(k);
+          ball.scale.setScalar(0.4 + k * 0.9);
+          (ball.material as THREE.MeshBasicMaterial).color.setHSL(0.09 - k * 0.07, 1, 0.6 - k * 0.25);
+        });
+        const flash = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.35, 12, 8), basic(0xffffff, 0.9));
+        flash.position.y = 0.6;
+        add(flash, 0.12, fade(flash, 0.9));
+        const soot = ringShape(radius, 0.35, basic(0x3a3230, 0.6));
+        add(soot, 0.6, (k) => {
+          fade(soot, 0.6)(k);
+          soot.scale.setScalar(0.3 + k * 0.8);
+        });
+        break;
+      }
+      case 'boot': {
+        // Boot (and a Hot Potato pass): a puff of dust where the foot lands.
+        const r = ringShape(fx.radius ?? 1, 0.15, basic(0xd8c3a0, 0.8));
+        r.position.y = 0.5;
+        add(r, 0.3, (k) => {
+          fade(r, 0.8)(k);
+          r.scale.setScalar(0.5 + k * 0.8);
         });
         break;
       }

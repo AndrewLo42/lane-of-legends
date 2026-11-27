@@ -237,6 +237,21 @@ A melee wave controller: he wins on CS and towers rather than kills. Placeholder
 | **Bot vs bot** | About 23%, nearly every win on CS. Strong into Arlo and Aurelle; loses to the bruisers and divers (Tock, Gormund, Gerrit, Lisha) and to Maren. |
 | **Code** | `src/sim/kits/hollis.ts`; herding, whistled targets and intangible pets in `src/sim/world.ts` |
 
+### Nobbin, the Sapper
+
+A melee skirmisher who wins in short bursts: hop in, plant a bomb, spark it, hop out. A goblin sapper in welding goggles and a scorched apron, with a backpack frame stacked with bombs (Meshy model).
+
+| | |
+|---|---|
+| **Passive: Short Fuse** | Each of his attacks on an enemy carrying his bomb adds a spark (up to 3): the fuse burns 0.4s shorter and the blast grows 15%. |
+| **Q: Sticky Bomb** | **2 charges**, each coming back in 10s (falling to 8s), with half a second between throws. Slaps a bomb on an enemy within 3 units (champion or minion); a unit carries at most one of his bombs, so the second has to go somewhere else (a minion to Boot, say). After 2s it blows on the carrier and its allies within 2 units; minions take 150% (it's his wave clear), and each minion it kills refunds 12 mana. **Hot Potato:** while it's on a champion, if they hit Nobbin with an attack it jumps onto him, keeping its sparks and at least 0.5s of fuse; he can pass it straight back the same way. Held at zero by Nobbin, it hurts him and his side, credited to whoever passed it. A bomb on a minion that dies blows on the spot. |
+| **W: Boot** | Kicks an adjacent enemy. A champion is knocked back 3 units for damage (out of reach of passing a bomb back). A minion takes no damage but is punted 6 units like a ball; carrying his bomb, it blows the moment it lands. |
+| **E: Skip** | A 2.5-unit hop with **3 charges**, each coming back on its own timer (8s falling to 6s). Each hop shields him for 30 (+4% max health) for 1s. The game's first charge ability: the HUD shows the count on the button. |
+| **R: Carpet Bomb** | Scatters 9 mines across a circle (radius 5, up to 8 away). They arm after 0.75s, then blow when an enemy steps on one or after 4s. A unit takes full damage from its first blast and half from the rest; a blast (his Q's too) sets off mines near it, so they chain. Everything he left lit goes off if he dies. |
+| **Bot** | Passes the bomb straight back, answers being jumped with a bomb, hops in to plant with a hop spare to get out, sparks the bomb while it ticks, Boots a melee carrier away just before it blows, punts bombed minions at the champion, and Carpet Bombs when they're low, slowed or close. Otherwise hit and run: out of their reach until the bomb is back, farming with it on bunched waves. Against melee champions he keeps a hop spare, and hops out when jumped and losing. |
+| **Bot vs bot** | About 49% (32 duels a matchup). Strong into the slower melee champions he can out-farm and bomb (Gerrit 81%, Gormund 69%, Tock 66%, Pip 66%); weak into the fast farmers (Mabel 19%, Fennick 22%) and Sable (34%). |
+| **Code** | `src/sim/kits/nobbin.ts`; ability charges (Skip and Sticky Bomb) in `src/sim/world.ts` (`charges`) and `src/ui/abilityBar.ts` |
+
 Marked units (Lisha's marks, Arlo's Rune Flare) wear a pulsing ring and a floating petal in the marker's colour.
 
 Crowd control: **root** (no walking, dashing or blinking), **stun** (nothing, and it interrupts wind-ups), **shields** (absorb damage first, shown white on health bars) and **pulls**. **Unstoppable** units ignore all of it. A cast pressed during another wind-up or dash is buffered for 0.4s, so combos like E→W don't drop keys.

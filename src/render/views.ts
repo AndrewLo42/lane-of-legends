@@ -24,7 +24,7 @@ function modelFor(u: Unit): { name: ModelName; height: number } | undefined {
   if (u.kind === 'pet') return u.pet?.species === 'bramble' ? undefined : { name: 'pet_thistle', height: THISTLE_HEIGHT }; // Bramble: placeholder dog
   return undefined;
 }
-const CHAMP_HEIGHT: Partial<Record<KitId, number>> = { tock: 2.8, gormund: 3.1, mabel: 2.0, pip: 1.9, gerrit: 2.7, lumen: 2.4, fennick: 2.4 };
+const CHAMP_HEIGHT: Partial<Record<KitId, number>> = { tock: 2.8, gormund: 3.1, mabel: 2.0, pip: 1.9, gerrit: 2.7, lumen: 2.4, fennick: 2.4, nobbin: 1.9 };
 const WHITE = new THREE.Color(0xffffff);
 /** Whistled minions (Hollis's Q) glow this colour. */
 const RALLY_GLOW = new THREE.Color(0xffd36b);
@@ -41,6 +41,8 @@ const COLLAPSE_SECONDS = 1.6;
 
 interface UnitView {
   obj: THREE.Object3D;
+  /** Nobbin's Sticky Bomb stuck to this unit: the bomb and its fizzing fuse spark. */
+  bomb?: { g: THREE.Group; spark: THREE.Mesh };
   /** Lazily built status visuals: shield bubble, root ring, stun stars. */
   bubble?: THREE.Mesh;
   root?: THREE.Mesh;
@@ -748,6 +750,7 @@ export class WorldView {
       v.obj.add(v.stun);
     }
     this.markVisual(u, v, dt);
+    this.bombVisual(u, v);
     this.summonerVisuals(u, v);
     this.beeVisuals(u, v);
     this.impaleVisual(u, v);
@@ -758,6 +761,39 @@ export class WorldView {
       v.stun.visible = stunned;
       v.stun.rotation.y += dt * 5;
     }
+  }
+
+  /**
+   * Nobbin's Sticky Bomb: a black bomb stuck to the carrier's chest with a fuse spark that blinks faster as
+   * it runs down. It swells a little with each spark (Short Fuse).
+   */
+  private bombVisual(u: Unit, v: UnitView) {
+    const st = u.statuses.find((x) => x.kind === 'bomb' && x.until > this.world.tick);
+    if (st && !v.bomb) {
+      const g = new THREE.Group();
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 10), new THREE.MeshStandardMaterial({ color: 0x22222a, roughness: 0.4, metalness: 0.4 }));
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.1, 8), new THREE.MeshStandardMaterial({ color: 0x8a8f98, metalness: 0.7 }));
+      cap.position.y = 0.3;
+      const fuse = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.22, 5), new THREE.MeshStandardMaterial({ color: 0xc9b07a }));
+      fuse.position.set(0.04, 0.44, 0);
+      fuse.rotation.z = -0.4;
+      const spark = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd36b, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      spark.position.set(0.1, 0.56, 0);
+      g.add(ball, cap, fuse, spark);
+      v.obj.add(g);
+      v.bomb = { g, spark };
+    }
+    if (!v.bomb) return;
+    v.bomb.g.visible = !!st && !u.dead;
+    if (!st || u.dead) return;
+    const left = (st.until - this.world.tick) / TICK_HZ;
+    const t = performance.now() / 1000;
+    const blink = Math.sin(t * Math.PI * 2 * (left < 0.6 ? 10 : left < 1.2 ? 5 : 2.5)) > 0;
+    v.bomb.spark.visible = blink;
+    v.bomb.spark.scale.setScalar(1 + Math.random() * 0.5);
+    const height = u.kind === 'champion' ? 1.15 : 0.85;
+    v.bomb.g.position.set(u.radius * 0.6, height + Math.sin(t * 9) * 0.03, 0);
+    v.bomb.g.scale.setScalar(1 + 0.15 * st.value + (left < 0.4 ? Math.sin(t * 40) * 0.08 : 0));
   }
 
   /**

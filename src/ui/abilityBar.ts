@@ -23,6 +23,8 @@ interface SlotEls {
   cdText: HTMLSpanElement;
   pips: HTMLDivElement;
   plus: HTMLButtonElement;
+  /** Stored charges (Nobbin's Skip), empty for other abilities. */
+  charges: HTMLSpanElement;
 }
 
 /**
@@ -63,6 +65,7 @@ export class AbilityBar {
               <button class="plus" title="Level up (Alt+${KEYS[s]})">+</button>
               <i class="aicon">${abilitiesOf(me)[s].icon}</i>
               <div class="cd"></div><span class="cdtext"></span>
+              <span class="charges"></span>
               <span class="key">${KEYS[s]}</span>
               <div class="pips"></div>
             </div>`).join('')}
@@ -93,7 +96,7 @@ export class AbilityBar {
         e.stopPropagation();
         onLevel(i as Slot);
       });
-      this.slots.push({ root, plus, icon: q('.aicon', root), cd: q('.cd', root), cdText: q('.cdtext', root), pips: q('.pips', root) });
+      this.slots.push({ root, plus, icon: q('.aicon', root), cd: q('.cd', root), cdText: q('.cdtext', root), pips: q('.pips', root), charges: q('.charges', root) });
     });
     this.root.querySelectorAll<HTMLDivElement>('.slot.spell').forEach((root) => {
       this.spells.push({ root, cd: q('.cd', root), cdText: q('.cdtext', root) });
@@ -138,9 +141,17 @@ export class AbilityBar {
       const st = c.abilities[s];
       const def = abilitiesOf(me)[s];
       if (el.icon.textContent !== def.icon) el.icon.textContent = def.icon; // Pip's change when he gets off Thistle
-      const left = Math.max(0, st.readyAt - world.tick) / TICK_HZ;
+      let left = Math.max(0, st.readyAt - world.tick) / TICK_HZ;
       const recast = st.recastUntil > world.tick;
-      const total = def.cooldown(Math.max(1, st.rank));
+      let total = def.cooldown(Math.max(1, st.rank));
+      // Charges: the count in the corner; with none left, the sweep counts down to the next one.
+      const ch = def.charges && st.rank > 0 ? world.charges(me, s) : null;
+      if (ch && ch.count === 0) {
+        left = ch.next;
+        total = def.charges!.recharge(st.rank);
+      }
+      const chText = ch ? String(ch.count) : '';
+      if (el.charges.textContent !== chText) el.charges.textContent = chText;
       const frac = recast ? 0 : Math.min(1, left / total);
       el.cd.style.background = frac > 0 ? `conic-gradient(#000a ${frac * 360}deg, transparent 0)` : 'none';
       el.cdText.textContent = !recast && left > 0 ? (left < 1 ? left.toFixed(1) : String(Math.ceil(left))) : '';

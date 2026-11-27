@@ -32,8 +32,13 @@ export interface AbilityDef {
   maxRank: number;
   /** Mana (or bees). For `resource: 'health'` kits, a fraction of current health (0.07 = 7%). */
   cost: (rank: number) => number;
-  /** Seconds. */
+  /** Seconds. For a charge ability, the short gap between uses. */
   cooldown: (rank: number) => number;
+  /**
+   * Charges (Nobbin's Skip): up to `max` stored uses, each coming back on its own `recharge` timer
+   * (seconds, after ability haste), one at a time. `cooldown` is then just the gap between uses.
+   */
+  charges?: { max: number; recharge: (rank: number) => number };
   /** Seconds rooted before `cast` runs. */
   castTime: number;
   aim: Aim;

@@ -12,6 +12,7 @@ import { GERRIT_TUNING, leapOf, standardsOf } from './kits/gerrit';
 import { LUMEN_TUNING, devotion, lumenHeal, radiant, sunrise } from './kits/lumen';
 import { FENNICK_TUNING, drawing, nextArrow, overcharged } from './kits/fennick';
 import { HOLLIS_TUNING, brambleOf } from './kits/hollis';
+import { NOBBIN, NOBBIN_TUNING, bombOn, minesOf } from './kits/nobbin';
 import { abilitiesOf } from './kits';
 import type { Command, Controller, KitId, Slot, Unit } from './types';
 import { TICK_HZ, dist } from './util';
@@ -965,7 +966,7 @@ describe('experimental champions', () => {
 });
 
 describe('bots', () => {
-  for (const [blue, red] of [['arlo', 'tock'], ['tock', 'arlo'], ['maren', 'arlo'], ['tock', 'maren'], ['maren', 'maren'], ['lisha', 'arlo'], ['tock', 'lisha'], ['mabel', 'arlo'], ['lisha', 'mabel'], ['aurelle', 'tock'], ['maren', 'aurelle'], ['gormund', 'arlo'], ['lisha', 'gormund'], ['sable', 'maren'], ['tock', 'sable'], ['pip', 'arlo'], ['gormund', 'pip'], ['hollis', 'arlo'], ['tock', 'hollis']] as const) {
+  for (const [blue, red] of [['arlo', 'tock'], ['tock', 'arlo'], ['maren', 'arlo'], ['tock', 'maren'], ['maren', 'maren'], ['lisha', 'arlo'], ['tock', 'lisha'], ['mabel', 'arlo'], ['lisha', 'mabel'], ['aurelle', 'tock'], ['maren', 'aurelle'], ['gormund', 'arlo'], ['lisha', 'gormund'], ['sable', 'maren'], ['tock', 'sable'], ['pip', 'arlo'], ['gormund', 'pip'], ['hollis', 'arlo'], ['tock', 'hollis'], ['nobbin', 'arlo'], ['tock', 'nobbin']] as const) {
     it(`${blue} vs ${red}: both level up and use their abilities`, () => {
       const w = new World(3);
       const a = w.spawnChampion('blue', blue, new BotController(), { summoners: SIGNATURE_SUMMONERS[blue] });
@@ -1690,5 +1691,180 @@ describe('Hollis', () => {
     expect(enemy.hp).toBeLessThan(enemy.maxHp);
     expect(ally.statuses.some((st) => st.kind === 'haste' && st.value === R.haste)).toBe(true);
     expect(Math.abs(foe.pos.y)).toBeGreaterThan(1.5); // shoved aside
+  });
+});
+
+describe('Nobbin', () => {
+  const { SPARK, Q, W, E, R } = NOBBIN_TUNING;
+  const post = (w: World, team: 'blue' | 'red', x: number, y = 0) => {
+    const m = w.spawnMinion(team, 'melee', { x, y });
+    m.speed = 0;
+    return m;
+  };
+
+  it('Skip holds three charges that come back one at a time', () => {
+    const { w, me, cast } = setup('nobbin');
+    for (let i = 0; i < 3; i++) {
+      cast(2, me.pos.x + 5);
+      run(w, E.gap + 0.1);
+    }
+    expect(w.charges(me, 2).count).toBe(0);
+    const x = me.pos.x;
+    cast(2, x + 5);
+    run(w, 0.3);
+    expect(me.pos.x).toBe(x); // no charge left: no hop
+    run(w, E.recharge[0]);
+    expect(w.charges(me, 2).count).toBe(1);
+    run(w, E.recharge[0]);
+    expect(w.charges(me, 2).count).toBe(2);
+  });
+
+  it('each Skip hop shields him briefly (one shield at a time)', () => {
+    const { w, me, cast } = setup('nobbin');
+    cast(2, 5);
+    const sh = w.status(me, 'shield', me.id);
+    expect(sh?.value).toBeCloseTo(E.shield + E.shieldHp * me.maxHp, 5);
+    run(w, E.gap + 0.05);
+    cast(2, 10);
+    expect(me.statuses.filter((s) => s.kind === 'shield').length).toBe(1);
+    run(w, E.shieldFor + 0.1);
+    expect(w.status(me, 'shield')).toBeUndefined();
+  });
+
+  it('Sticky Bomb is wave clear: minions take extra, and each one it kills refunds mana', () => {
+    const { w, me, cast } = setup('nobbin');
+    const m = post(w, 'red', 2.5);
+    const weak = post(w, 'red', 3, 1);
+    weak.hp = 20;
+    cast(0, 2.5);
+    const mana = me.champ!.mana;
+    run(w, Q.windup + Q.fuse + 0.1);
+    near(m.maxHp - m.hp, NOBBIN.abilities[0].damage!(1, me) * Q.minion, 3);
+    expect(weak.dead).toBe(true);
+    expect(me.champ!.mana).toBeGreaterThanOrEqual(mana + Q.refund - 1);
+  });
+
+  it('Sticky Bomb blows after its fuse on the target and its allies next to it', () => {
+    const { w, me, cast } = setup('nobbin');
+    const foe = dummy(w, 2.5);
+    const buddy = post(w, 'red', 3.5, 1);
+    const far = post(w, 'red', 8);
+    cast(0, 2.5);
+    run(w, Q.windup + 0.1);
+    expect(w.status(foe, 'bomb')).toBeDefined();
+    expect(lost(foe)).toBe(0);
+    run(w, Q.fuse);
+    near(lost(foe), NOBBIN.abilities[0].damage!(1, me));
+    expect(buddy.hp).toBeLessThan(buddy.maxHp);
+    expect(far.hp).toBe(far.maxHp);
+    expect(w.status(foe, 'bomb')).toBeUndefined();
+  });
+
+  it('Short Fuse: his attacks on the carrier shorten the fuse and grow the blast', () => {
+    const { w, me, cast } = setup('nobbin');
+    const foe = dummy(w, 1.5);
+    cast(0, 1.5);
+    run(w, Q.windup + 0.05);
+    const b = bombOn(me, foe)!;
+    const fuse = b.fuseEnd;
+    me.range = NOBBIN.stats.range;
+    me.attackTarget = foe.id;
+    run(w, 0.8);
+    expect(b.sparks).toBeGreaterThan(0);
+    expect(b.fuseEnd).toBeLessThan(fuse);
+    const autos = w.hits.filter((h) => h.attack && h.targetId === foe.id).reduce((n, h) => n + h.amount, 0);
+    run(w, Q.fuse);
+    const blastHit = lost(foe) - autos;
+    expect(blastHit).toBeGreaterThan(NOBBIN.abilities[0].damage!(1, me) * (1 + SPARK.grow * 0.9));
+  });
+
+  it('Hot Potato: the bombed champion hits him and the bomb is his; he can pass it back', () => {
+    const { w, me, cast } = setup('nobbin');
+    const foe = dummy(w, 1.8);
+    cast(0, 1.8);
+    run(w, Q.windup + 0.05);
+    expect(bombOn(me, foe)).toBeDefined();
+    w.dealDamage(foe, me, 10, { attack: true });
+    expect(bombOn(me, foe)).toBeUndefined();
+    expect(bombOn(me, me)).toBeDefined();
+    expect(w.status(me, 'bomb')).toBeDefined();
+    // Straight back: locked for a moment, then his hit passes it.
+    run(w, 0.3);
+    me.range = NOBBIN.stats.range;
+    me.attackTarget = foe.id;
+    run(w, 0.5);
+    expect(bombOn(me, foe)).toBeDefined();
+    expect(bombOn(me, me)).toBeUndefined();
+  });
+
+  it("Hot Potato: held at zero, it blows on Nobbin, credited to whoever passed it", () => {
+    const { w, me, cast } = setup('nobbin');
+    const foe = dummy(w, 1.8);
+    cast(0, 1.8);
+    run(w, Q.windup + 0.05);
+    w.dealDamage(foe, me, 10, { attack: true });
+    const before = me.hp;
+    run(w, Q.fuse + 0.2);
+    expect(before - me.hp).toBeGreaterThan(NOBBIN.abilities[0].damage!(1, me) * 0.9);
+    expect(w.hits.some((h) => h.targetId === me.id && h.sourceId === foe.id && h.proc)).toBe(true);
+    expect(lost(foe)).toBe(0);
+  });
+
+  it('a bombed minion hitting him does not pass the bomb (champions only)', () => {
+    const { w, me, cast } = setup('nobbin');
+    const m = post(w, 'red', 1.8);
+    cast(0, 1.8);
+    run(w, Q.windup + 0.05);
+    w.dealDamage(m, me, 10, { attack: true });
+    expect(bombOn(me, m)).toBeDefined();
+    expect(bombOn(me, me)).toBeUndefined();
+  });
+
+  it('Boot knocks a champion back for damage', () => {
+    const { w, me, cast } = setup('nobbin');
+    const foe = dummy(w, 1.6);
+    cast(1, 1.6);
+    run(w, W.windup + 0.4);
+    near(lost(foe), NOBBIN.abilities[1].damage!(1, me));
+    expect(foe.pos.x).toBeGreaterThan(1.6 + W.knock - 0.3);
+  });
+
+  it('Boot punts a bombed minion, and the bomb blows when it lands next to their champion', () => {
+    const { w, me, cast } = setup('nobbin');
+    const m = post(w, 'red', 1.6);
+    m.speed = 4; // must be able to move to fly
+    const foe = dummy(w, 1.6 + W.punt);
+    cast(0, 1.6);
+    run(w, Q.windup + 0.05);
+    cast(1, 1.6);
+    run(w, W.windup + 0.1);
+    expect(m.hp).toBe(m.maxHp); // Boot itself doesn't hurt minions
+    run(w, W.punt / W.puntSpeed + 0.2);
+    expect(m.pos.x).toBeGreaterThan(1.6 + W.punt - 2); // it stops against the champion it was kicked at
+    near(lost(foe), NOBBIN.abilities[0].damage!(1, me));
+  });
+
+  it('Carpet Bomb: mines arm, blow when stepped on, the second blast is half, and they chain', () => {
+    const { w, me, cast } = setup('nobbin');
+    cast(3, 6);
+    run(w, R.windup + 0.1);
+    const mines = minesOf(me);
+    expect(mines.length).toBe(R.count);
+    // Not armed yet: a champion walking onto one does nothing.
+    const foe = dummy(w, mines[0].pos.x, mines[0].pos.y);
+    run(w, 0.2);
+    expect(lost(foe)).toBe(0);
+    run(w, R.arm);
+    const dmg = NOBBIN.abilities[3].damage!(1, me);
+    expect(lost(foe)).toBeGreaterThanOrEqual(dmg - 8);
+    // Every other hit from this cast was at most half.
+    const hits = w.hits.filter((h) => h.targetId === foe.id && h.slot === 3).map((h) => h.amount);
+    expect(hits[0]).toBeCloseTo(dmg, 0);
+    for (const h of hits.slice(1)) expect(h).toBeCloseTo(dmg * R.repeat, 0);
+    // The blast set off neighbours: fewer mines left than were stepped on.
+    expect(minesOf(me).length).toBeLessThan(R.count - 1);
+    run(w, R.life + 0.5);
+    expect(minesOf(me).length).toBe(0);
+    expect(w.zones.filter((z) => z.kind === 'mine').length).toBe(0);
   });
 });

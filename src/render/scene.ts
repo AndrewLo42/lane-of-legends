@@ -241,6 +241,37 @@ function championPlaceholder(u: Unit, teamMat: THREE.Material) {
     g.add(smock, scarf, head, beard, cap, brim, staff, crook);
     return g;
   }
+  if (u.champ!.kit === 'nobbin') {
+    // Nobbin: a squat green goblin with huge ears, soot goggles, a team-coloured scarf and a backpack of bombs.
+    const skin = new THREE.MeshStandardMaterial({ color: 0x7fae4a, roughness: 0.8, flatShading: true });
+    const apron = new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: 0.9, flatShading: true });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.38, 0.75, 9), apron);
+    body.position.y = 0.55;
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.06, 6, 14), teamMat);
+    scarf.rotation.x = Math.PI / 2;
+    scarf.position.y = 0.95;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 10), skin);
+    head.position.set(0.04, 1.2, 0);
+    const ears = [-1, 1].map((side) => {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.5, 6), skin);
+      ear.rotation.x = side * 1.25;
+      ear.position.set(0, 1.25, side * 0.36);
+      return ear;
+    });
+    const goggles = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 6, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0xb8862e, metalness: 0.7, roughness: 0.35 }));
+    goggles.rotation.set(0, Math.PI / 2, Math.PI / 2);
+    goggles.position.set(0.2, 1.27, 0);
+    const pack = new THREE.Group();
+    const bombMat = new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.5, metalness: 0.3 });
+    [[0, 0, 0], [0, 0.22, 0.12], [0, 0.22, -0.12], [-0.05, 0.42, 0]].forEach(([x, y, z]) => {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), bombMat);
+      b.position.set(x, y, z);
+      pack.add(b);
+    });
+    pack.position.set(-0.36, 0.7, 0);
+    g.add(body, scarf, head, ...ears, goggles, pack);
+    return g;
+  }
   if (u.champ!.kit === 'lumen') {
     // Lumen: a candle-saint in long cream robes with a team-coloured stole, a soft face, and a lit candle in her hands.
     const cloth = new THREE.MeshStandardMaterial({ color: 0xf1e6cf, roughness: 0.85, flatShading: true });

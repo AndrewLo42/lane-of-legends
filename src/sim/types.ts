@@ -12,7 +12,7 @@ export type Team = 'blue' | 'red';
 /** `pet`: a champion's companion unit (Pip's Thistle), fighting alongside but not a champion. */
 export type UnitKind = 'champion' | 'minion' | 'tower' | 'nexus' | 'pet';
 export type MinionRole = 'melee' | 'caster';
-export type KitId = 'arlo' | 'tock' | 'maren' | 'lisha' | 'mabel' | 'aurelle' | 'gormund' | 'sable' | 'pip' | 'gerrit' | 'lumen' | 'fennick' | 'hollis';
+export type KitId = 'arlo' | 'tock' | 'maren' | 'lisha' | 'mabel' | 'aurelle' | 'gormund' | 'sable' | 'pip' | 'gerrit' | 'lumen' | 'fennick' | 'hollis' | 'nobbin';
 /** 0..3 = Q W E R. */
 export type Slot = 0 | 1 | 2 | 3;
 
@@ -51,7 +51,7 @@ export interface DamageSource {
 }
 
 export interface Status {
-  kind: 'slow' | 'mark' | 'momentum' | 'burn' | 'soak' | 'root' | 'stun' | 'shield' | 'guard' | 'regen' | 'grievous' | 'haste' | 'rage' | 'tether' | 'sting' | 'honey' | 'bearing' | 'frenzy' | 'impale' | 'arsenal' | 'unstoppable' | 'gleaned' | 'reaping' | 'rally' | 'herded';
+  kind: 'slow' | 'mark' | 'momentum' | 'burn' | 'soak' | 'root' | 'stun' | 'shield' | 'guard' | 'regen' | 'grievous' | 'haste' | 'rage' | 'tether' | 'sting' | 'honey' | 'bearing' | 'frenzy' | 'impale' | 'arsenal' | 'unstoppable' | 'gleaned' | 'reaping' | 'rally' | 'herded' | 'bomb';
   until: number;
   /**
    * slow: fraction removed (0.5 = half speed); momentum/soak: stacks; burn: damage per second;
@@ -65,7 +65,8 @@ export interface Status {
    * gleaned: hooked by Sable (her reach and healing); reaping: Sable's follow-up window is open on this unit;
    * rally: a minion whistled onto the unit whose id is `value` (it attacks that unit, ignoring its usual aggro);
    * herded: a minion Hollis crooked onto his side: it fights for him until tick `value`, then wanders off and dies
-   * (its death counts as his last hit).
+   * (its death counts as his last hit);
+   * bomb: Nobbin's Sticky Bomb is on this unit (sourceId = Nobbin); it blows at `until`, `value` = sparks (each makes it bigger).
    * Root stops movement (and dashes); stun stops everything.
    */
   value: number;
@@ -89,6 +90,9 @@ export interface AbilityState {
   readyAt: number;
   /** While tick < recastUntil, pressing the key recasts instead of casting. */
   recastUntil: number;
+  /** Charge abilities (Nobbin's Skip): charges left (undefined = full), and the tick the next one comes back. */
+  charges?: number;
+  chargeAt?: number;
 }
 
 /** Everything only champions have. */
@@ -221,7 +225,7 @@ export interface Missile {
 
 export interface Zone {
   id: number;
-  kind: 'stasis' | 'echo' | 'anchor' | 'maelstrom' | 'honey' | 'hive' | 'glyph' | 'spear' | 'standard' | 'banner' | 'sanctuary' | 'net';
+  kind: 'stasis' | 'echo' | 'anchor' | 'maelstrom' | 'honey' | 'hive' | 'glyph' | 'spear' | 'standard' | 'banner' | 'sanctuary' | 'net' | 'mine';
   team: Team;
   ownerId: number;
   pos: Vec2;
@@ -281,7 +285,7 @@ export interface ChampionKill {
 /** One-shot visual events for the renderer (swings, blinks, detonations). */
 export interface Fx {
   tick: number;
-  kind: 'swing' | 'blink' | 'detonate' | 'echoHit' | 'rewind' | 'levelUp' | 'dashHit' | 'splash' | 'erupt' | 'bloom' | 'ignite' | 'ghost' | 'barrier' | 'rage' | 'triangulate' | 'bellow' | 'slam' | 'bind' | 'thrust' | 'zap' | 'volley' | 'whistle' | 'herd';
+  kind: 'swing' | 'blink' | 'detonate' | 'echoHit' | 'rewind' | 'levelUp' | 'dashHit' | 'splash' | 'erupt' | 'bloom' | 'ignite' | 'ghost' | 'barrier' | 'rage' | 'triangulate' | 'bellow' | 'slam' | 'bind' | 'thrust' | 'zap' | 'volley' | 'whistle' | 'herd' | 'boom' | 'boot';
   pos: Vec2;
   dir?: number;
   radius?: number;

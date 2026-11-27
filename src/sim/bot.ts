@@ -8,6 +8,7 @@ import { GERRIT_TUNING, nearStandard, standardOnLine, standardsOf } from './kits
 import { HOLLIS_TUNING, flockNear } from './kits/hollis';
 import { LUMEN_TUNING, devotion } from './kits/lumen';
 import { FENNICK_TUNING, drawFraction, drawing, longshotRange } from './kits/fennick';
+import { NOBBIN_TUNING, bombOn } from './kits/nobbin';
 import { isRewinding } from './kits/tock';
 import { LANE, sideX, spawnPoint } from './lane';
 import { BARRIER, IGNITE, TETHER, igniteTarget } from './summoners';
@@ -138,6 +139,7 @@ export class BotController implements Controller {
       lumen: { play: this.lumen, escape: this.lumenEscape },
       fennick: { play: this.fennick, escape: this.fennickEscape },
       hollis: { play: this.hollis, escape: this.hollisEscape },
+      nobbin: { play: this.nobbin, escape: this.nobbinEscape },
     }[self.champ!.kit];
 
     // Go home when low and stay until (nearly) healed by the fountain.
@@ -1146,6 +1148,128 @@ export class BotController implements Controller {
     if (!foe || !near(7)) return null;
     if (ready(2)) return cast(2, foe.pos); // Bramble slows the chase
     if (ready(1) && near(HOLLIS_TUNING.W.length - 1)) return cast(1, toward(self.pos, foe.pos, HOLLIS_TUNING.W.length));
+    return null;
+  }
+
+  // ---------- Nobbin ----------
+
+  /**
+   * Hot Potato first (pass his own bomb straight back), then hop in on a spare Skip charge, plant Sticky
+   * Bomb and spark it with attacks, Boot the carrier away before it blows (so a melee champion can't pass
+   * it back), Boot a bombed minion at them, and Carpet Bomb them when they're low or slowed. Hop out when
+   * the trade turns.
+   */
+  private nobbin(ctx: Ctx): Command | null {
+    const { world, self, foe, near, unsafe, ready, aimAfter } = ctx;
+    const { Q, W, E } = NOBBIN_TUNING;
+    const hops = world.charges(self, 2).count;
+    const hopTo = (p: Vec2) => cast(2, toward(self.pos, p, E.hop));
+    if (foe) {
+      const hp = self.hp / self.maxHp;
+      const foeHp = foe.hp / foe.maxHp;
+      const reach = world.attackRange(self, foe);
+      const wave = world.units.filter((u) => !u.dead && u.kind === 'minion' && u.team === foe.team && dist(u.pos, foe.pos) < 4).length;
+      // A short-ranged melee champion: don't dive their wave (its hits add up fast on him) unless they're nearly dead.
+      const safe = !unsafe(foe.pos) && (wave < 2 || foeHp < 0.3);
+      // Jumped by a melee champion and losing: hop out (each hop shields him) rather than stand and trade.
+      const diving = foe.range < 3 && foe.attackTarget === self.id && near(2);
+      if (diving && hops > 0 && hp < 0.6 && hp < foeHp && !bombOn(self, self)) {
+        const away = dirTo(foe.pos, self.pos);
+        return hopTo({ x: self.pos.x + away.x * 4, y: self.pos.y + away.y * 4 });
+      }
+      // Holding his own bomb: get it onto them, hopping in if it takes that.
+      const held = bombOn(self, self);
+      if (held) {
+        if (gap(self, foe) <= reach + 0.3) return { type: 'attack', target: foe.id };
+        if (hops > 0 && gap(self, foe) <= reach + E.hop && (held.fuseEnd - world.tick) / TICK_HZ > 0.3) return hopTo(foe.pos);
+        return { type: 'attack', target: foe.id };
+      }
+      const onFoe = bombOn(self, foe);
+      if (onFoe) {
+        const left = (onFoe.fuseEnd - world.tick) / TICK_HZ;
+        // About to blow and they're melee: kick them out of reach of passing it back.
+        if (ready(1) && near(W.range) && left < 0.9 && foe.range < 3) return cast(1, foe.pos);
+        // Spark it while it ticks (his own bomb doesn't hurt him while it's on them).
+        if (near(reach + 1.5) && safe) return { type: 'attack', target: foe.id };
+      }
+      // Carpet Bomb when it decides the fight: they're low, or slowed or rooted and can't walk out.
+      const pinned = world.isRooted(foe) || foe.statuses.some((st) => st.kind === 'slow' && st.until > world.tick);
+      if (ready(3) && near(7) && (foeHp < 0.5 || pinned || (hp > 0.6 && near(4))) && safe) return cast(3, aimAfter(foe, 0.6));
+      // A bombed minion of theirs next to him, with them past it: punt it at them.
+      if (ready(1)) {
+        const ball = world.units.find((u) => {
+          if (u.dead || u.kind !== 'minion' || u.team === self.team || !bombOn(self, u) || gap(self, u) > W.range) return false;
+          const d = dirTo(self.pos, u.pos);
+          return dist({ x: u.pos.x + d.x * W.punt, y: u.pos.y + d.y * W.punt }, foe.pos) < 2.5;
+        });
+        if (ball) return cast(1, ball.pos);
+      }
+      const winning = hp >= foeHp && hp > 0.45;
+      // Jumped: answer with the bomb right away (it's most of his damage), whatever the health bars say.
+      if (ready(0) && foe.attackTarget === self.id && gap(self, foe) <= Q.range) return cast(0, foe.pos);
+      // Plant: in reach now, or one hop away with a hop left to get out.
+      if (ready(0) && winning && safe) {
+        if (gap(self, foe) <= Q.range) return cast(0, foe.pos);
+        if (hops >= (foe.range < 3 ? 3 : 2) && gap(self, foe) <= Q.range + E.hop) return hopTo(foe.pos);
+      }
+      // Set up a punt: bomb a minion that Boot would send into them.
+      if (ready(0) && ready(1) && near(9)) {
+        const ball = world.units.find((u) => {
+          if (u.dead || u.kind !== 'minion' || u.team === self.team || gap(self, u) > Math.min(Q.range, W.range)) return false;
+          const d = dirTo(self.pos, u.pos);
+          return dist({ x: u.pos.x + d.x * W.punt, y: u.pos.y + d.y * W.punt }, foe.pos) < 2.5;
+        });
+        if (ball) return cast(0, ball.pos);
+      }
+      const back = self.team === 'blue' ? -1 : 1;
+      // The trade has turned: hop out while there are hops left.
+      if (near(2.5) && hp < 0.45 && hp < foeHp - 0.1 && hops > 0) return hopTo({ x: self.pos.x + back * 5, y: self.pos.y });
+      // Hit and run: with no bomb on them and Sticky Bomb down, a slugging match isn't his fight (only a
+      // nearly dead target, or a clearly won one, is worth standing in). Step out of their reach until the
+      // bomb is back, hopping if they're right on him.
+      const finishing = foeHp < 0.3 || hp > foeHp + 0.3;
+      const fighting = foe.attackTarget === self.id;
+      if (!onFoe && !ready(0) && fighting && near(foe.range + 2) && !finishing) {
+        const out = { x: foe.pos.x + back * (foe.range + foe.radius + self.radius + 2.5), y: self.pos.y };
+        if (hops > 1 && near(1.5) && foe.range < 3) return hopTo(out);
+        if (!unsafe(out)) return { type: 'move', to: out };
+      }
+      // In a good trade (the bomb on them, or about to be): keep swinging.
+      if ((onFoe || finishing) && winning && safe && near(reach + 0.5)) return { type: 'attack', target: foe.id };
+      // Otherwise farm (handled below) rather than start an auto-attack brawl: the generic bot trades autos
+      // when healthy, which is his worst fight. Last hits only while they're close.
+      if (!finishing && near(foe.range + 1.5)) {
+        const lastHit = world.units
+          .filter((u) => !u.dead && u.kind === 'minion' && u.team === foe.team && u.hp <= self.damage * 1.05 && gap(self, u) <= reach + 1 && !unsafe(u.pos))
+          .sort((a, b) => a.hp - b.hp)[0];
+        if (lastHit) return { type: 'attack', target: lastHit.id };
+        if (fighting) {
+          const out = { x: foe.pos.x + back * (foe.range + foe.radius + self.radius + 2), y: self.pos.y };
+          if (!unsafe(out)) return { type: 'move', to: out };
+        }
+      }
+    }
+    // Farm with the bomb: a bunched wave (it's his last hits), when the champion isn't right on him.
+    if (ready(0) && self.champ!.mana > self.champ!.maxMana * 0.3 && !(foe && near(3))) {
+      // The bomb kills what it hits as his last hits: worth it on two minions it will finish, or three it won't.
+      const pack = world.units.find((u) => {
+        if (u.dead || u.kind !== 'minion' || u.team === self.team || gap(self, u) > Q.range || unsafe(u.pos)) return false;
+        const around = world.units.filter((o) => !o.dead && o.kind === 'minion' && o.team === u.team && dist(o.pos, u.pos) <= Q.radius);
+        return around.length >= 3 || around.filter((o) => o.hp < ctx.dmg(0)).length >= 2;
+      });
+      if (pack) return cast(0, pack.pos);
+    }
+    return null;
+  }
+
+  private nobbinEscape({ world, self, foe, near }: Ctx): Command | null {
+    if (!foe || !near(6)) return null;
+    // Leave them a present on the way out.
+    if (bombOn(self, self) && near(world.attackRange(self, foe) + 0.3)) return { type: 'attack', target: foe.id };
+    if (world.charges(self, 2).count > 0) {
+      const away = dirTo(foe.pos, self.pos);
+      return cast(2, { x: self.pos.x + away.x * 3, y: self.pos.y + away.y * 3 });
+    }
     return null;
   }
 

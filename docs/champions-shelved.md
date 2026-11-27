@@ -124,7 +124,7 @@ The opponent's choice is whether to burn down the toad or dive past him onto the
 
 ## Fennick, the Tinker-Archer
 
-**Status:** built, experimental (placeholder model, no BlenderKit model yet). See `src/sim/kits/fennick.ts`. Changes from the sketch below: **Q Longshot** is press-and-hold (draws from 6 to 12 range over 1.25s; a full draw pierces, hits harder and carries his next arrow), **W Volley** fires all three arrows on his next attack and skips the quiver ahead one, **E Snare Shot** is a net arrow (slow, then a root if they're still in it) instead of a dash, since most of the roster already has movement, and **R Overcharge** adds a fading burst of move speed. The original sketch:
+**Status:** built and in the roster, with a Meshy model (a fennec-fox tinker) and a Blender bow. See `src/sim/kits/fennick.ts`. Changes from the sketch below: **Q Longshot** is press-and-hold (draws from 6 to 12 range over 1.25s; a full draw pierces, hits harder and carries his next arrow), **W Volley** fires all three arrows on his next attack and skips the quiver ahead one, **E Snare Shot** is a net arrow (slow, then a root if they're still in it) instead of a dash, since most of the roster already has movement, and **R Overcharge** adds a fading burst of move speed. The original sketch:
 
 **Pitch.** A gadgeteer whose quiver rotates through frost, fire and spark arrows. He wins by timing which arrow lands when it matters.
 
@@ -209,3 +209,64 @@ The opponent's choice is whether to burn down the toad or dive past him onto the
 - **Open questions:**
   - Should herded minions count as Hollis's CS? It's the most distinctive part of the kit, but strong in a CS race. The fallback: they give gold, but not CS.
   - Is Whistle onto a champion too strong early? Alternative: at ranks 1–2 it works only on minions.
+
+## Nobbin, the Sapper
+
+**Status:** built and in the roster, with a Meshy model (a goblin sapper with a bomb backpack, concept `461f7325`). See `src/sim/kits/nobbin.ts` and the README. Decided while building: Hot Potato works from any range (the open question below); Boot doesn't damage minions (so it doesn't change last-hitting) and keeps a punted bomb's sparks; a bomb on a minion that dies blows on the spot; everything he left lit goes off when he dies (his kit doesn't tick while he's dead). First balance pass (his bot won 1% at first): health 680 (+100), AD 64 (+3.9), Sticky Bomb 95–275 (+90% AD) on a 7–5s cooldown, Skip recharging in 8–6s. Second pass (bot at 15%): Sticky Bomb hits minions for 150% and refunds 12 mana per minion it kills (wave clear, so he can farm from behind the wave), each Skip hop shields him (30 + 4% max health, 1s), and his bot keeps a hop spare against melee champions to escape dives. Bot vs bot then about 32%. Third pass: Sticky Bomb got **2 charges** (each recharging in 10–8s, 0.5s apart). With its first recharge (7–5s) he won 53%, too strong; a 125% minion bonus made no real difference, so it stayed at 150% and the recharge was slowed instead. Bot vs bot now about 49% over 32 duels a matchup.
+
+**Pitch.** A gleeful goblin demolitionist with soot goggles and a backpack of round bombs. He hops in, slaps a bomb on you, and hops away cackling. A melee skirmisher who wins in short bursts: hop, plant, spark, pop. The silly part is also the counterplay: a bomb on a champion is a **hot potato** you can pass back.
+
+**Stats (melee, a reach of 1.8; a small goblin):** health 600 (+92 per level), mana 320 (+45), mana regen 2.2, attack damage 60 (+3.6), attack interval 0.72s (+3% attack speed per level), move speed 6.5, radius 0.5.
+
+### Passive: Short Fuse
+- Each of his attacks on a bombed enemy adds a **spark** (up to 3): the fuse burns 0.4s shorter and the blast grows 15%.
+- So he wants to stay and swing rather than plant and run.
+
+### Q: Sticky Bomb
+- **Cost / cooldown:** 40 mana; 8 / 7.5 / 7 / 6.5 / 6s.
+- Slaps a bomb on an enemy within 3 units (champion or minion). After a 2s fuse it blows for 70 / 110 / 150 / 190 / 230 (+80% AD) to the carrier and its allies within 2 units.
+- The bomb fizzes and ticks so everyone sees the fuse.
+- **Hot Potato (champions only):** while the bomb is on an enemy champion, if they land an attack on Nobbin it jumps onto *him*, keeping its remaining fuse (at least 0.5s) and its sparks. Nobbin can pass it straight back the same way. Each pass makes the fuse more desperate, and whoever holds it at zero takes the blast.
+
+### W: Boot
+- **Cost / cooldown:** 50 mana; 12 / 11 / 10 / 9 / 8s.
+- A kick at an adjacent enemy (range 2):
+  - **A champion:** knocked back 3 units for 40 / 70 / 100 / 130 / 160 (+40% AD). It kicks a bombed champion out of reach of passing the bomb back.
+  - **A minion:** punted like a ball 6 units toward the cursor, landing after 0.5s. A **bombed minion** blows the moment it lands, so he can send a bomb flying over the wave into the enemy champion.
+- A punted minion that lands on a mine sets it off.
+
+### E: Skip (3 charges)
+- No mana: three charges, each recharging on its own in 9 / 8.5 / 8 / 7.5 / 7s, with 0.35s between hops.
+- A short hop of 2.5 units toward the cursor. One hop in, plant, two hops out, or any mix.
+
+### R: Carpet Bomb
+- **Cost / cooldown:** 100 mana; 90 / 70s (two ranks, like every ultimate).
+- He tosses 9 bombs across a circle (radius 5, up to 8 away). They arm after 0.75s, then blow when an enemy (champion or minion) steps within 0.8 of one, or by themselves after 4s.
+- Each blast hits 60 / 100 (+30% AD) in a radius of 1.5. A unit takes full damage from the first blast and half from each further blast in the same Carpet Bomb, so standing in the middle hurts but isn't certain death.
+- A blast sets off any mine within its radius, so they chain.
+
+### How the duel plays
+- **Early:** trade in short bursts. Hop in, Sticky Bomb, a couple of attacks to spark it, hop out before they can pass it back.
+- **Into a wave:** bomb a minion next to the enemy and Boot it over. It's poke that walks around the wave.
+- **All in:** Carpet Bomb the ground under them, Boot them into the mines, Sticky Bomb them as they come out.
+
+### Counterplay
+- **Hot Potato:** answer a bomb by trading back and passing it to him. He takes his own blast if he's slow to pass it again.
+- **His hops are his life:** catch him with no charges left and he's a squishy melee champion with a short reach.
+- **The bomb is loud:** the fuse is visible, so step away from your minions to keep the blast from splashing them.
+- **Carpet Bomb:** the mines take 0.75s to arm. Walk out of the circle or through the gaps.
+
+### Notes for building it
+- **Charges:** no ability has charges yet. E needs a small charges system: a count, a per-charge recharge timer, and a recast gap, with the HUD showing the count on the button.
+- **The bomb:** a new status (`bomb`) on the carrier with a fuse, an owner and a spark count. Hot Potato hooks the attack-landed path in `world.ts`: if the attacker carries Nobbin's bomb and the target is Nobbin (or the other way round, with champions on both ends), move the status.
+- **Boot:** champions use the existing knockback or push. A punted minion is a short scripted flight (no collisions in flight) that triggers its bomb on landing.
+- **Mines:** a new zone kind (`mine`) with an arm time, a trigger radius, a timeout and a chain rule. The diminishing damage needs a per-cast hit count on each unit.
+- **Bot:**
+  - Hop in when a charge is spare and the enemy is in Q range; Sticky Bomb; attack to spark it; hop out on the last charges.
+  - Pass the bomb back when it carries one and Nobbin is in reach.
+  - Boot a bombed minion when the enemy champion is within 6 of it.
+  - Carpet Bomb when the enemy is below half health or rooted or slowed.
+- **Model:** Meshy, a goblin sapper: big ears, soot goggles, a leather apron, and a huge backpack of round bombs with fuses. The bombs (the held one, the stuck-on one, the mines) are three.js props, with fizzing fuse sparks and a wobble.
+- **Open questions:**
+  - Ranged champions can pass the bomb back from their full attack range. Should Hot Potato need the attacker within 3 units?
+  - Should Boot on a champion carrying a bomb also reset the bomb's sparks, or keep them?

@@ -1,0 +1,140 @@
+[
+  {
+    "at": "2026-11-25T21:40:07.311Z",
+    "cmd": "concept",
+    "taskId": "01a214a6-6e06-76e6-ac98-b17e461f7325",
+    "variation": 1,
+    "request": {
+      "ai_model": "nano-banana-pro",
+      "prompt": "a gleeful wiry goblin demolitions sapper with bright olive-green skin, huge pointed ears with a notch, a wide toothy grin, soot smudges on his cheeks, brass welding goggles with smoky orange lenses pushed up on his forehead, a scorched brown leather apron over a mustard-yellow shirt with rolled sleeves, thick padded gloves, a belt with a coil of fuse cord and small pouches, mismatched patched boots, and a big wooden backpack frame stacked with round black bombs with short lit-looking fuses. stylized fantasy MOBA champion, hand-painted textures, chunky readable silhouette, a short stocky goblin about 4 heads tall with an oversized head, ears, hands and key accessories, bright but controlled colors, clean shapes, game-ready character concept. full-body character turnaround sheet, front view, side view and back view, standing in a relaxed A-pose, arms held well away from the body, empty open hands, nothing held in the hands, plain light grey background, even soft studio lighting, no cast shadows, entire figure visible head to toe. no photorealism, no fine noisy detail, no pure red or pure blue as a main color, feet not cropped, no text, no logos",
+      "pose_mode": "a-pose",
+      "generate_multi_view": true
+    },
+    "credits": 9,
+    "files": [
+      "assets-src/meshy/nobbin/concepts/461f7325_0.png",
+      "assets-src/meshy/nobbin/concepts/461f7325_1.png",
+      "assets-src/meshy/nobbin/concepts/461f7325_2.png"
+    ]
+  },
+  {
+    "at": "2026-11-25T21:40:33.862Z",
+    "cmd": "concept",
+    "taskId": "01a214a6-d6ab-73fc-a9a6-70331025d95c",
+    "variation": 1,
+    "request": {
+      "ai_model": "nano-banana-pro",
+      "prompt": "a cheeky goblin tunnel sapper and miner with mossy green skin, very large drooping ears, a long crooked nose, a dented brass mining helmet with a stubby candle lamp on the front, a dusty canvas jacket with patched elbows and a knotted orange neckerchief, baggy grey-brown work trousers, chunky miner's boots, leather knee pads, and a harness on his back carrying two small black powder kegs and a rolled coil of fuse. stylized fantasy MOBA champion, hand-painted textures, chunky readable silhouette, a short stocky goblin about 4 heads tall with an oversized head, ears, hands and key accessories, bright but controlled colors, clean shapes, game-ready character concept. full-body character turnaround sheet, front view, side view and back view, standing in a relaxed A-pose, arms held well away from the body, empty open hands, nothing held in the hands, plain light grey background, even soft studio lighting, no cast shadows, entire figure visible head to toe. no photorealism, no fine noisy detail, no pure red or pure blue as a main color, feet not cropped, no text, no logos",
+      "pose_mode": "a-pose",
+      "generate_multi_view": true
+    },
+    "credits": 9,
+    "files": [
+      "assets-src/meshy/nobbin/concepts/1025d95c_0.png",
+      "assets-src/meshy/nobbin/concepts/1025d95c_1.png",
+      "assets-src/meshy/nobbin/concepts/1025d95c_2.png"
+    ]
+  },
+  {
+    "at": "2026-11-25T21:40:52.213Z",
+    "cmd": "concept",
+    "taskId": "01a214a7-3e53-7031-b304-7e548aeda463",
+    "variation": 1,
+    "request": {
+      "ai_model": "nano-banana-pro",
+      "prompt": "a scrappy goblin firework peddler with lime-green skin, big perky ears with brass rings, a gap-toothed grin, a battered teal top hat with a fuse sticking out of the brim, a patchwork orange and purple waistcoat over a cream shirt, striped baggy trousers, curly-toed slippers, a sash of little firecrackers across his chest, and a wooden crate strapped to his back bristling with stubby rockets and Catherine wheels. stylized fantasy MOBA champion, hand-painted textures, chunky readable silhouette, a short stocky goblin about 4 heads tall with an oversized head, ears, hands and key accessories, bright but controlled colors, clean shapes, game-ready character concept. full-body character turnaround sheet, front view, side view and back view, standing in a relaxed A-pose, arms held well away from the body, empty open hands, nothing held in the hands, plain light grey background, even soft studio lighting, no cast shadows, entire figure visible head to toe. no photorealism, no fine noisy detail, no pure red or pure blue as a main color, feet not cropped, no text, no logos",
+      "pose_mode": "a-pose",
+      "generate_multi_view": true
+    },
+    "credits": 9,
+    "files": [
+      "assets-src/meshy/nobbin/concepts/8aeda463_0.png",
+      "assets-src/meshy/nobbin/concepts/8aeda463_1.png",
+      "assets-src/meshy/nobbin/concepts/8aeda463_2.png"
+    ]
+  },
+  {
+    "at": "2026-11-25T21:45:48.864Z",
+    "cmd": "model",
+    "taskId": "01a214aa-6ef8-73be-b653-9c97cc412c1a",
+    "request": {
+      "image_urls": [
+        "461f7325_0.png",
+        "461f7325_1.png",
+        "461f7325_2.png"
+      ],
+      "model_type": "standard",
+      "should_remesh": true,
+      "target_polycount": 12000,
+      "should_texture": true,
+      "enable_pbr": false,
+      "texture_resolution": "2k",
+      "origin_at": "bottom"
+    },
+    "credits": 30,
+    "files": [
+      "assets-src/meshy/nobbin/model_cc412c1a.glb"
+    ]
+  },
+  {
+    "at": "2026-11-25T22:12:52.698Z",
+    "cmd": "rig",
+    "taskId": "01a214c4-8306-7584-81ea-74deca77872c",
+    "request": {
+      "input_task_id": "01a214aa-6ef8-73be-b653-9c97cc412c1a",
+      "animation_type": "biped",
+      "height_meters": 1.4
+    },
+    "credits": 5,
+    "files": [
+      "assets-src/meshy/nobbin/rigged_ca77872c.glb"
+    ]
+  },
+  {
+    "at": "2026-11-25T22:15:28.743Z",
+    "cmd": "animate",
+    "taskId": "01a214c4-e140-71c6-99c8-6cb240270e79",
+    "request": {
+      "rig_task_id": "01a214c4-8306-7584-81ea-74deca77872c",
+      "action_ids": [
+        246,
+        509,
+        191,
+        197,
+        214,
+        206,
+        417,
+        421,
+        184,
+        179
+      ],
+      "post_process": {
+        "operation_type": "change_fps",
+        "fps": 30
+      }
+    },
+    "credits": 30,
+    "files": [
+      "assets-src/meshy/nobbin/anims_batch1.glb"
+    ]
+  },
+  {
+    "at": "2026-11-25T22:15:42.411Z",
+    "cmd": "animate",
+    "taskId": "01a214c7-35bc-7767-a679-b09a08599ea9",
+    "request": {
+      "rig_task_id": "01a214c4-8306-7584-81ea-74deca77872c",
+      "action_ids": [
+        318
+      ],
+      "post_process": {
+        "operation_type": "change_fps",
+        "fps": 30
+      }
+    },
+    "credits": 3,
+    "files": [
+      "assets-src/meshy/nobbin/anims_batch2.glb"
+    ]
+  }
+]

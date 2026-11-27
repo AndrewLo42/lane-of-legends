@@ -66,3 +66,10 @@ A candle-saint: concept A `c36c7649` (views 1 and 2, `--pose none`), model `mode
   - Keep keyed quaternions sign-continuous.
 - **Clips:** Idle 4, Run 2, Soell casts 4/6 (attacks), 7 (Candleflame), 5 at 3.5–4.5 s (Sanctuary), Charged Spell Cast (Warm Embrace), Soell cast 8 with both arms to the sky (Sunrise), Shot and Slow Fall Backward, Hit Reaction.
 - **Cost:** 2 concept sheets 18, model 30, rig 5, 10 clips 30 = 83 credits (2026-11-16).
+
+## Nobbin (Meshy)
+A goblin sapper: concept `461f7325` (front, side and back views, all three used, `--pose none` so the bomb backpack survived), model `model_cc412c1a.glb` (12.3k tris), rig `rigged_ca77872c.glb` (height 1.4), clips `anims_batch1.glb` (10) and `anims_batch2.glb` (Scheming Hand Rub). The backpack frame of bombs is part of the mesh and stays rigid on the spine in every clip.
+- **Clips:** Idle 6, Lean Forward Sprint (a scurry), Left Jab and Left Short Hook (attacks), Punch Forward with Both Fists (Sticky Bomb), Spartan Kick (Boot, foot out at 0.62s), Hop with Arms Raised (Skip, airborne 0.9–1.4s), Over Shoulder Throw (Carpet Bomb), Shot and Fall Forward, Hit Reaction 1, Scheming Hand Rub (Select).
+- **Over Shoulder Throw is a judo grapple** in its second half (he flips someone over his shoulder and ends bent double). Its first second is a clean wind-up and fling, so Carpet Bomb uses 0.35–1.25s only.
+- Shown at 1.9 m in the lane and 1.7 on the select podium (small, like Mabel).
+- **Cost:** 3 concept sheets 27, model 30, rig 5, 11 clips 33 = 95 credits (2026-11-25).

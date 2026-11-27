@@ -241,8 +241,35 @@ export class World {
     if (def.recast && this.tick < st.recastUntil) return null;
     if (def.available && !def.available(this, u)) return 'unavailable';
     if (this.tick < st.readyAt) return 'cooldown';
+    if (def.charges && this.charges(u, slot).count <= 0) return 'cooldown';
     if (kitOf(u).resource !== 'health' && c.mana < def.cost(st.rank)) return 'mana';
     return null;
+  }
+
+  /** A charge ability's stored uses, and seconds until the next one comes back (0 when full). */
+  charges(u: Unit, slot: Slot): { count: number; max: number; next: number } {
+    const def = abilitiesOf(u)[slot];
+    const st = u.champ!.abilities[slot];
+    const max = def.charges?.max ?? 0;
+    const count = st.charges ?? max;
+    return { count, max, next: count < max && st.chargeAt != null ? Math.max(0, st.chargeAt - this.tick) / TICK_HZ : 0 };
+  }
+
+  private rechargeTicks(u: Unit, slot: Slot) {
+    const c = u.champ!;
+    return ticks((abilitiesOf(u)[slot].charges!.recharge(c.abilities[slot].rank) * 100) / (100 + c.mods.haste));
+  }
+
+  /** Charge abilities get their charges back one at a time. */
+  private updateCharges(u: Unit) {
+    const c = u.champ!;
+    abilitiesOf(u).forEach((def, i) => {
+      const st = c.abilities[i];
+      if (!def.charges || st.charges == null || st.chargeAt == null || this.tick < st.chargeAt) return;
+      st.charges = Math.min(def.charges.max, st.charges + 1);
+      st.chargeAt = st.charges < def.charges.max ? this.tick + this.rechargeTicks(u, i as Slot) : undefined;
+      if (st.chargeAt == null) st.charges = undefined; // full
+    });
   }
 
   private startCast(u: Unit, slot: Slot, at: Vec2) {
@@ -272,6 +299,10 @@ export class World {
       }
       st.readyAt = this.tick + this.cooldownTicks(u, slot);
       if (def.recastWindow) st.recastUntil = this.tick + ticks(def.recastWindow);
+      if (def.charges) {
+        st.charges = (st.charges ?? def.charges.max) - 1;
+        if (st.chargeAt == null) st.chargeAt = this.tick + this.rechargeTicks(u, slot);
+      }
     }
     u.windup = 0;
     u.facing = angleTo(u.pos, at);
@@ -304,6 +335,7 @@ export class World {
 
   private updateCast(u: Unit) {
     const c = u.champ!;
+    this.updateCharges(u);
     if (c.casting && this.isStunned(u)) c.casting = null; // stuns interrupt wind-ups
     if (c.casting && this.tick >= c.casting.fireAt) {
       const { slot, at, recast, paid } = c.casting;
