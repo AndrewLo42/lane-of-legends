@@ -24,7 +24,7 @@ function modelFor(u: Unit): { name: ModelName; height: number } | undefined {
   if (u.kind === 'pet') return u.pet?.species === 'bramble' ? undefined : { name: 'pet_thistle', height: THISTLE_HEIGHT }; // Bramble: placeholder dog
   return undefined;
 }
-const CHAMP_HEIGHT: Partial<Record<KitId, number>> = { tock: 2.8, gormund: 3.1, mabel: 2.0, pip: 1.9, gerrit: 2.7, lumen: 2.4, fennick: 2.4, nobbin: 1.9, ottilie: 2.0 };
+const CHAMP_HEIGHT: Partial<Record<KitId, number>> = { tock: 2.8, gormund: 3.1, mabel: 2.0, pip: 1.9, gerrit: 2.7, lumen: 2.4, fennick: 2.4, nobbin: 1.9, ottilie: 1.75 };
 const WHITE = new THREE.Color(0xffffff);
 /** Whistled minions (Hollis's Q) glow this colour. */
 const RALLY_GLOW = new THREE.Color(0xffd36b);
@@ -776,7 +776,7 @@ export class WorldView {
     v.lens.visible = on;
     if (!on) return;
     const t = performance.now() / 1000;
-    v.lens.position.set(u.radius * 0.75, 0.9, 0); // on her astrolabe
+    v.lens.position.set(u.radius * 0.75, 0.8, 0); // on her astrolabe
     v.lens.scale.setScalar(1 + Math.sin(t * 9) * 0.35);
   }
 

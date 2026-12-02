@@ -653,7 +653,7 @@ export class EffectsView {
       case 'glint': {
         // Steady Lens settling: a quick flare off her astrolabe.
         const flare = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), basic(0xffffff, 0.95));
-        flare.position.y = 0.9;
+        flare.position.y = 0.8;
         add(flare, 0.3, (k) => {
           fade(flare, 0.95)(k);
           flare.scale.setScalar(0.4 + k * 1.4);
