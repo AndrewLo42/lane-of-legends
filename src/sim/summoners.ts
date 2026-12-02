@@ -138,6 +138,7 @@ export const SIGNATURE_SUMMONERS: Record<KitId, [SummonerId, SummonerId]> = {
   fennick: ['flash', 'barrier'],
   hollis: ['flash', 'ghost'],
   nobbin: ['flash', 'ignite'],
+  ottilie: ['flash', 'barrier'],
   tock: ['flash', 'ignite'],
   maren: ['flash', 'ignite'],
   lisha: ['flash', 'ghost'],

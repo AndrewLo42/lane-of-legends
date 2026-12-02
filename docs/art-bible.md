@@ -73,3 +73,10 @@ A goblin sapper: concept `461f7325` (front, side and back views, all three used,
 - **Over Shoulder Throw is a judo grapple** in its second half (he flips someone over his shoulder and ends bent double). Its first second is a clean wind-up and fling, so Carpet Bomb uses 0.35–1.25s only.
 - Shown at 1.9 m in the lane and 1.7 on the select podium (small, like Mabel).
 - **Cost:** 3 concept sheets 27, model 30, rig 5, 11 clips 33 = 95 credits (2026-11-25).
+
+## Ottilie (Meshy)
+A snowy-owl seer: concept `f24e430b` (B of three; the sheet came back with a front and two back views, so front + one back were used), model `model_c48ead74.glb`, rig `rigged_fc79855b.glb` (height 1.2), clips `anims_batch1.glb` (10) and `anims_batch2.glb` (Penguin Walk, Long Breathe and Look Around, Happy Sway Standing). Her arms are wings with no hands; the auto-rig treats them as arms and they deform cleanly. With no hands there's no telescope prop: Steady Lens glints off the brass astrolabe on her chest instead.
+- **Clips:** Idle 3, Run 02, Mage Soell Cast 1 and 2 (attacks), Mage Soell Cast 3 (Falling Star), Charged Spell Cast (Comet Tail 0.45–1.35s; Constellation 0.2–1.75s), Mage Soell Cast (Lens Flare, a wing pointed out like a beam), Dying Backwards, Hit Reaction, Long Breathe and Look Around 1.0–5.5s (Select: stargazing).
+- **The mage clips stand side-on:** Mage Soell Cast and Charged Spell Cast start and end turned about 57° from the camera and only face forward around the release, so every cast is trimmed to its forward-facing window (measured from the torso's yaw). Mage Soell Cast 2 spins through 145° in its first second; it's used from 1.0s. Charged Spell Cast 1 swings both ways and isn't used. Penguin Walk and Happy Sway were tried and left out.
+- Shown at 2.0 m in the lane (round, so a little larger than Nobbin to read) and 1.7 on the select podium.
+- **Cost:** 3 concept sheets 27, model 30, rig 5, 13 clips about 39 = about 101 credits (2026-12-02).

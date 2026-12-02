@@ -601,6 +601,7 @@ export class Duel {
       return indicator.hide();
     }
     const blocker = world.castBlocker(me, this.aiming);
-    indicator.show(abilitiesOf(me)[this.aiming].aim, this.view.positionOf(me.id)!, at, blocker === null || blocker === 'busy');
+    const def = abilitiesOf(me)[this.aiming];
+    indicator.show(def.liveAim?.(me) ?? def.aim, this.view.positionOf(me.id)!, at, blocker === null || blocker === 'busy');
   }
 }

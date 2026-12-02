@@ -9,6 +9,7 @@ import { HOLLIS_TUNING, flockNear } from './kits/hollis';
 import { LUMEN_TUNING, devotion } from './kits/lumen';
 import { FENNICK_TUNING, drawFraction, drawing, longshotRange } from './kits/fennick';
 import { NOBBIN_TUNING, bombOn } from './kits/nobbin';
+import { OTTILIE_TUNING, lensOn, starsOf } from './kits/ottilie';
 import { isRewinding } from './kits/tock';
 import { LANE, sideX, spawnPoint } from './lane';
 import { BARRIER, IGNITE, TETHER, igniteTarget } from './summoners';
@@ -140,6 +141,7 @@ export class BotController implements Controller {
       fennick: { play: this.fennick, escape: this.fennickEscape },
       hollis: { play: this.hollis, escape: this.hollisEscape },
       nobbin: { play: this.nobbin, escape: this.nobbinEscape },
+      ottilie: { play: this.ottilie, escape: this.ottilieEscape },
     }[self.champ!.kit];
 
     // Go home when low and stay until (nearly) healed by the fountain.
@@ -1270,6 +1272,62 @@ export class BotController implements Controller {
       const away = dirTo(foe.pos, self.pos);
       return cast(2, { x: self.pos.x + away.x * 3, y: self.pos.y + away.y * 3 });
     }
+    return null;
+  }
+
+  // ---------- Ottilie ----------
+
+  private ottilie(ctx: Ctx): Command | null {
+    const { world, self, foe, near, unsafe, ready, aim, aimAfter } = ctx;
+    const { LENS, Q, W, E, R } = OTTILIE_TUNING;
+    const k = lensOn(self) ? LENS.bonus : 1;
+    const mana = self.champ!.mana;
+    if (foe) {
+      const d = dist(self.pos, foe.pos);
+      const pinned = world.isStunned(foe) || world.isRooted(foe) || !!world.status(foe, 'slow');
+      // Lens Flare: stun a diver to get away, or set up a sure Falling Star on a clear shot.
+      if (ready(2) && d <= E.range * k && !pinned) {
+        const p = aim(foe, E.speed);
+        const clear = !minionInTheWay(world, self, p, E.width);
+        if (clear && (near(4) || (ready(0) && d <= Q.range * k) || foe.hp < foe.maxHp * 0.4)) return cast(2, p);
+      }
+      // Constellation once Stars sit around them, as a finisher, or on a pinned target.
+      if (ready(3) && d <= R.range * k + 1 && !unsafe(foe.pos)) {
+        const p = aimAfter(foe, R.warn + R.windup);
+        const around = starsOf(world, self).filter((z) => dist(z.pos, p) <= 3 && dist(z.pos, self.pos) <= R.link).length;
+        if (around >= 1 || foe.hp < foe.maxHp * 0.5 || pinned) return cast(3, p);
+      }
+      if (ready(0) && d <= Q.range * k + Q.radius * 0.5) return cast(0, aimAfter(foe, pinned ? 0 : Q.delay + Q.windup));
+      if (ready(1) && d <= W.range * k && mana > W.cost + 55) return cast(1, aim(foe, W.speed));
+      // Artillery, not a brawler: keep out of their attack reach (and out of the wave's) unless finishing.
+      const reachOf = foe.range + foe.radius + self.radius + 1.5;
+      if (d < reachOf && foe.hp > foe.maxHp * 0.25) {
+        const back = toward(self.pos, spawnPoint(self.team), 2.5);
+        if (!unsafe(back)) return { type: 'move', to: back };
+      }
+      // Out of reach but nearly there: plant her feet and let the lens settle.
+      if (!lensOn(self) && ready(0) && d > Q.range && d < Q.range * LENS.bonus + 0.5 && !near(6) && !unsafe(self.pos)) return { type: 'stop' };
+    }
+    // Farm with Falling Star where it will finish minions (its kills are her last hits), or on a big cluster.
+    if (ready(0) && mana > self.champ!.maxMana * 0.3) {
+      const q = ctx.dmg(0) * Q.minion;
+      const minions = world.units.filter((u) => !u.dead && u.kind === 'minion' && u.team !== self.team && dist(u.pos, self.pos) < Q.range * k && !unsafe(u.pos));
+      const score = (m: Unit) => {
+        const near = minions.filter((o) => dist(o.pos, m.pos) < Q.radius - 0.3);
+        return near.filter((o) => o.hp <= q * 0.95).length * 2 + (near.length >= 4 ? 1 : 0);
+      };
+      const best = minions.map((m) => ({ m, s: score(m) })).sort((a, b) => b.s - a.s)[0];
+      if (best && best.s >= 2) return cast(0, best.m.pos);
+    }
+    return null;
+  }
+
+  private ottilieEscape({ world, self, foe, near, ready, aim }: Ctx): Command | null {
+    if (foe && ready(2) && near(OTTILIE_TUNING.E.range - 1)) {
+      const p = aim(foe, OTTILIE_TUNING.E.speed);
+      if (!minionInTheWay(world, self, p, OTTILIE_TUNING.E.width)) return cast(2, p); // stun them and run
+    }
+    if (foe && ready(1) && near(6)) return cast(1, aim(foe, OTTILIE_TUNING.W.speed)); // a slowing trail behind her
     return null;
   }
 

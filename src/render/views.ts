@@ -24,7 +24,7 @@ function modelFor(u: Unit): { name: ModelName; height: number } | undefined {
   if (u.kind === 'pet') return u.pet?.species === 'bramble' ? undefined : { name: 'pet_thistle', height: THISTLE_HEIGHT }; // Bramble: placeholder dog
   return undefined;
 }
-const CHAMP_HEIGHT: Partial<Record<KitId, number>> = { tock: 2.8, gormund: 3.1, mabel: 2.0, pip: 1.9, gerrit: 2.7, lumen: 2.4, fennick: 2.4, nobbin: 1.9 };
+const CHAMP_HEIGHT: Partial<Record<KitId, number>> = { tock: 2.8, gormund: 3.1, mabel: 2.0, pip: 1.9, gerrit: 2.7, lumen: 2.4, fennick: 2.4, nobbin: 1.9, ottilie: 2.0 };
 const WHITE = new THREE.Color(0xffffff);
 /** Whistled minions (Hollis's Q) glow this colour. */
 const RALLY_GLOW = new THREE.Color(0xffd36b);
@@ -43,6 +43,7 @@ interface UnitView {
   obj: THREE.Object3D;
   /** Nobbin's Sticky Bomb stuck to this unit: the bomb and its fizzing fuse spark. */
   bomb?: { g: THREE.Group; spark: THREE.Mesh };
+  lens?: THREE.Mesh;
   /** Lazily built status visuals: shield bubble, root ring, stun stars. */
   bubble?: THREE.Mesh;
   root?: THREE.Mesh;
@@ -751,6 +752,7 @@ export class WorldView {
     }
     this.markVisual(u, v, dt);
     this.bombVisual(u, v);
+    this.lensVisual(u, v);
     this.summonerVisuals(u, v);
     this.beeVisuals(u, v);
     this.impaleVisual(u, v);
@@ -761,6 +763,21 @@ export class WorldView {
       v.stun.visible = stunned;
       v.stun.rotation.y += dt * 5;
     }
+  }
+
+  /** Ottilie's Steady Lens: a twinkling glint off her astrolabe while it's settled (both players see it). */
+  private lensVisual(u: Unit, v: UnitView) {
+    const on = !u.dead && u.statuses.some((s) => s.kind === 'lens');
+    if (on && !v.lens) {
+      v.lens = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0xf4f8ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      v.obj.add(v.lens);
+    }
+    if (!v.lens) return;
+    v.lens.visible = on;
+    if (!on) return;
+    const t = performance.now() / 1000;
+    v.lens.position.set(u.radius * 0.75, 0.9, 0); // on her astrolabe
+    v.lens.scale.setScalar(1 + Math.sin(t * 9) * 0.35);
   }
 
   /**

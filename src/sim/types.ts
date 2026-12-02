@@ -12,7 +12,7 @@ export type Team = 'blue' | 'red';
 /** `pet`: a champion's companion unit (Pip's Thistle), fighting alongside but not a champion. */
 export type UnitKind = 'champion' | 'minion' | 'tower' | 'nexus' | 'pet';
 export type MinionRole = 'melee' | 'caster';
-export type KitId = 'arlo' | 'tock' | 'maren' | 'lisha' | 'mabel' | 'aurelle' | 'gormund' | 'sable' | 'pip' | 'gerrit' | 'lumen' | 'fennick' | 'hollis' | 'nobbin';
+export type KitId = 'arlo' | 'tock' | 'maren' | 'lisha' | 'mabel' | 'aurelle' | 'gormund' | 'sable' | 'pip' | 'gerrit' | 'lumen' | 'fennick' | 'hollis' | 'nobbin' | 'ottilie';
 /** 0..3 = Q W E R. */
 export type Slot = 0 | 1 | 2 | 3;
 
@@ -51,7 +51,7 @@ export interface DamageSource {
 }
 
 export interface Status {
-  kind: 'slow' | 'mark' | 'momentum' | 'burn' | 'soak' | 'root' | 'stun' | 'shield' | 'guard' | 'regen' | 'grievous' | 'haste' | 'rage' | 'tether' | 'sting' | 'honey' | 'bearing' | 'frenzy' | 'impale' | 'arsenal' | 'unstoppable' | 'gleaned' | 'reaping' | 'rally' | 'herded' | 'bomb';
+  kind: 'slow' | 'mark' | 'momentum' | 'burn' | 'soak' | 'root' | 'stun' | 'shield' | 'guard' | 'regen' | 'grievous' | 'haste' | 'rage' | 'tether' | 'sting' | 'honey' | 'bearing' | 'frenzy' | 'impale' | 'arsenal' | 'unstoppable' | 'gleaned' | 'reaping' | 'rally' | 'herded' | 'bomb' | 'lens';
   until: number;
   /**
    * slow: fraction removed (0.5 = half speed); momentum/soak: stacks; burn: damage per second;
@@ -194,7 +194,7 @@ export interface PetState {
 }
 
 /** What a missile looks like; the renderer picks a mesh per style. */
-export type MissileStyle = 'auto' | 'tower' | 'spark' | 'flare' | 'bolt' | 'wave' | 'tide' | 'petal' | 'tether' | 'bee' | 'spear' | 'lance' | 'stone' | 'hook' | 'gauntlet' | 'water' | 'tongue' | 'candle' | 'frostArrow' | 'fireArrow' | 'sparkArrow' | 'prismArrow' | 'longshot' | 'net' | 'crook' | 'stampede';
+export type MissileStyle = 'auto' | 'tower' | 'spark' | 'flare' | 'bolt' | 'wave' | 'tide' | 'petal' | 'tether' | 'bee' | 'spear' | 'lance' | 'stone' | 'hook' | 'gauntlet' | 'water' | 'tongue' | 'candle' | 'frostArrow' | 'fireArrow' | 'sparkArrow' | 'prismArrow' | 'longshot' | 'net' | 'crook' | 'stampede' | 'comet' | 'mote' | 'glare';
 
 export interface Missile {
   id: number;
@@ -225,7 +225,7 @@ export interface Missile {
 
 export interface Zone {
   id: number;
-  kind: 'stasis' | 'echo' | 'anchor' | 'maelstrom' | 'honey' | 'hive' | 'glyph' | 'spear' | 'standard' | 'banner' | 'sanctuary' | 'net' | 'mine';
+  kind: 'stasis' | 'echo' | 'anchor' | 'maelstrom' | 'honey' | 'hive' | 'glyph' | 'spear' | 'standard' | 'banner' | 'sanctuary' | 'net' | 'mine' | 'star' | 'trail';
   team: Team;
   ownerId: number;
   pos: Vec2;
@@ -285,7 +285,7 @@ export interface ChampionKill {
 /** One-shot visual events for the renderer (swings, blinks, detonations). */
 export interface Fx {
   tick: number;
-  kind: 'swing' | 'blink' | 'detonate' | 'echoHit' | 'rewind' | 'levelUp' | 'dashHit' | 'splash' | 'erupt' | 'bloom' | 'ignite' | 'ghost' | 'barrier' | 'rage' | 'triangulate' | 'bellow' | 'slam' | 'bind' | 'thrust' | 'zap' | 'volley' | 'whistle' | 'herd' | 'boom' | 'boot';
+  kind: 'swing' | 'blink' | 'detonate' | 'echoHit' | 'rewind' | 'levelUp' | 'dashHit' | 'splash' | 'erupt' | 'bloom' | 'ignite' | 'ghost' | 'barrier' | 'rage' | 'triangulate' | 'bellow' | 'slam' | 'bind' | 'thrust' | 'zap' | 'volley' | 'whistle' | 'herd' | 'boom' | 'boot' | 'starfall' | 'starline' | 'glint';
   pos: Vec2;
   dir?: number;
   radius?: number;

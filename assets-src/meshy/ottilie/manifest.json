@@ -1,0 +1,142 @@
+[
+  {
+    "at": "2026-11-30T19:42:45.167Z",
+    "cmd": "concept",
+    "taskId": "01a22dfa-864d-740c-9172-c6529a9d8bfb",
+    "variation": 1,
+    "request": {
+      "ai_model": "nano-banana-pro",
+      "prompt": "a gentle, scholarly owl astronomer with soft tawny-brown and cream feathers, a round fluffy body, large amber eyes behind small round brass spectacles, a long flowing midnight-indigo robe embroidered with silver stars and crescent moons, wide bell sleeves, a soft gold sash with a small brass compass charm, and a little satchel of rolled star charts at her hip. stylized fantasy MOBA champion, hand-painted textures, chunky readable silhouette, a small round anthropomorphic owl about 3.5 heads tall with an oversized head and big expressive eyes, feathered arms ending in small four-fingered feathered hands, short sturdy bird legs with taloned feet, bright but controlled colors, clean shapes, game-ready character concept. full-body character turnaround sheet, front view, side view and back view, standing in a relaxed A-pose, arms held well away from the body, empty open hands, nothing held in the hands, plain light grey background, even soft studio lighting, no cast shadows, entire figure visible head to toe. no photorealism, no fine noisy detail, no pure red or pure blue as a main color, feet not cropped, no text, no logos",
+      "pose_mode": "a-pose",
+      "generate_multi_view": true
+    },
+    "credits": 9,
+    "files": [
+      "assets-src/meshy/ottilie/concepts/9a9d8bfb_0.png",
+      "assets-src/meshy/ottilie/concepts/9a9d8bfb_1.png",
+      "assets-src/meshy/ottilie/concepts/9a9d8bfb_2.png"
+    ]
+  },
+  {
+    "at": "2026-11-30T19:43:10.026Z",
+    "cmd": "concept",
+    "taskId": "01a22dfa-8655-73f2-b075-9a6ded3733ad",
+    "variation": 1,
+    "request": {
+      "ai_model": "nano-banana-pro",
+      "prompt": "a tiny curious scops owl navigator with mottled grey-brown feathers, very tall feathery ear tufts, huge round orange eyes with a brass monocle over one, a plum-purple navigator's long coat with brass buttons and turned-up cuffs, a teal scarf, a leather belt with pouches, and two leather scroll tubes of star charts slung across her back. stylized fantasy MOBA champion, hand-painted textures, chunky readable silhouette, a small round anthropomorphic owl about 3.5 heads tall with an oversized head and big expressive eyes, feathered arms ending in small four-fingered feathered hands, short sturdy bird legs with taloned feet, bright but controlled colors, clean shapes, game-ready character concept. full-body character turnaround sheet, front view, side view and back view, standing in a relaxed A-pose, arms held well away from the body, empty open hands, nothing held in the hands, plain light grey background, even soft studio lighting, no cast shadows, entire figure visible head to toe. no photorealism, no fine noisy detail, no pure red or pure blue as a main color, feet not cropped, no text, no logos",
+      "pose_mode": "a-pose",
+      "generate_multi_view": true
+    },
+    "credits": 9,
+    "files": [
+      "assets-src/meshy/ottilie/concepts/ed3733ad_0.png",
+      "assets-src/meshy/ottilie/concepts/ed3733ad_1.png",
+      "assets-src/meshy/ottilie/concepts/ed3733ad_2.png"
+    ]
+  },
+  {
+    "at": "2026-11-30T19:43:17.879Z",
+    "cmd": "concept",
+    "taskId": "01a22dfa-8650-711b-8767-818bf24e430b",
+    "variation": 1,
+    "request": {
+      "ai_model": "nano-banana-pro",
+      "prompt": "a serene snowy owl seer with white feathers flecked with dark grey speckles, large pale golden eyes, a deep indigo hooded cloak worn back off the head with its inside lined with a pattern of constellations in pale silver lines, a cream tunic underneath, a brass astrolabe hanging on a chain at her chest, and a few tiny glowing star charms sewn on the hem. stylized fantasy MOBA champion, hand-painted textures, chunky readable silhouette, a small round anthropomorphic owl about 3.5 heads tall with an oversized head and big expressive eyes, feathered arms ending in small four-fingered feathered hands, short sturdy bird legs with taloned feet, bright but controlled colors, clean shapes, game-ready character concept. full-body character turnaround sheet, front view, side view and back view, standing in a relaxed A-pose, arms held well away from the body, empty open hands, nothing held in the hands, plain light grey background, even soft studio lighting, no cast shadows, entire figure visible head to toe. no photorealism, no fine noisy detail, no pure red or pure blue as a main color, feet not cropped, no text, no logos",
+      "pose_mode": "a-pose",
+      "generate_multi_view": true
+    },
+    "credits": 9,
+    "files": [
+      "assets-src/meshy/ottilie/concepts/f24e430b_0.png",
+      "assets-src/meshy/ottilie/concepts/f24e430b_1.png",
+      "assets-src/meshy/ottilie/concepts/f24e430b_2.png"
+    ]
+  },
+  {
+    "at": "2026-12-02T16:29:20.259Z",
+    "cmd": "model",
+    "taskId": "01a23795-36e3-76b3-9299-3ae4c48ead74",
+    "request": {
+      "image_urls": [
+        "f24e430b_0.png",
+        "f24e430b_1.png"
+      ],
+      "model_type": "standard",
+      "should_remesh": true,
+      "target_polycount": 12000,
+      "pose_mode": "a-pose",
+      "should_texture": true,
+      "enable_pbr": false,
+      "texture_resolution": "2k",
+      "origin_at": "bottom"
+    },
+    "credits": 30,
+    "files": [
+      "assets-src/meshy/ottilie/model_c48ead74.glb"
+    ]
+  },
+  {
+    "at": "2026-12-02T16:30:02.317Z",
+    "cmd": "rig",
+    "taskId": "01a23797-3339-733b-b19e-c8eefc79855b",
+    "request": {
+      "input_task_id": "01a23795-36e3-76b3-9299-3ae4c48ead74",
+      "animation_type": "biped",
+      "height_meters": 1.2
+    },
+    "credits": 5,
+    "files": [
+      "assets-src/meshy/ottilie/rigged_fc79855b.glb"
+    ]
+  },
+  {
+    "at": "2026-12-02T16:32:23.943Z",
+    "cmd": "animate",
+    "taskId": "01a23797-fb43-751d-b11f-6ceaab41d197",
+    "request": {
+      "rig_task_id": "01a23797-3339-733b-b19e-c8eefc79855b",
+      "action_ids": [
+        62,
+        336,
+        415
+      ],
+      "post_process": {
+        "operation_type": "change_fps",
+        "fps": 30
+      }
+    },
+    "credits": 9,
+    "files": [
+      "assets-src/meshy/ottilie/anims_batch2.glb"
+    ]
+  },
+  {
+    "at": "2026-12-02T16:33:33.453Z",
+    "cmd": "animate",
+    "taskId": "01a23797-fb2f-73b2-891d-85b5627bafef",
+    "request": {
+      "rig_task_id": "01a23797-3339-733b-b19e-c8eefc79855b",
+      "action_ids": [
+        243,
+        14,
+        129,
+        130,
+        131,
+        132,
+        125,
+        126,
+        189,
+        178
+      ],
+      "post_process": {
+        "operation_type": "change_fps",
+        "fps": 30
+      }
+    },
+    "credits": 30,
+    "files": [
+      "assets-src/meshy/ottilie/anims_batch1.glb"
+    ]
+  }
+]

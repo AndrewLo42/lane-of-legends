@@ -1,0 +1,66 @@
+{
+  "out": "public/assets/meshy/Ottilie.glb",
+  "rigged": "assets-src/meshy/ottilie/rigged_fc79855b.glb",
+  "anims": [
+    "assets-src/meshy/ottilie/anims_batch1.glb",
+    "assets-src/meshy/ottilie/anims_batch2.glb"
+  ],
+  "textures": {
+    "baseColor": 1024,
+    "normal": 512,
+    "metallicRoughness": 256
+  },
+  "clips": {
+    "Idle": {
+      "src": "Idle_3"
+    },
+    "Run": {
+      "src": "Run_02"
+    },
+    "Attack": {
+      "src": "mage_soell_cast_1",
+      "start": 0.6,
+      "end": 1.5
+    },
+    "Attack2": {
+      "src": "mage_soell_cast_2",
+      "start": 1.0,
+      "end": 1.9
+    },
+    "CastQ": {
+      "src": "mage_soell_cast_3",
+      "start": 0.6,
+      "end": 1.5
+    },
+    "CastW": {
+      "src": "Charged_Spell_Cast",
+      "start": 0.45,
+      "end": 1.35
+    },
+    "CastE": {
+      "src": "mage_soell_cast",
+      "start": 0.5,
+      "end": 1.4
+    },
+    "CastR": {
+      "src": "Charged_Spell_Cast",
+      "start": 0.2,
+      "end": 1.75
+    },
+    "Death": {
+      "src": "dying_backwards",
+      "start": 0.0,
+      "end": 2.2
+    },
+    "Hit": {
+      "src": "Hit_Reaction",
+      "start": 0.0,
+      "end": 1.0
+    },
+    "Select": {
+      "src": "Long_Breathe_and_Look_Around",
+      "start": 1.0,
+      "end": 5.5
+    }
+  }
+}

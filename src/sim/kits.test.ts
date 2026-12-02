@@ -13,6 +13,7 @@ import { LUMEN_TUNING, devotion, lumenHeal, radiant, sunrise } from './kits/lume
 import { FENNICK_TUNING, drawing, nextArrow, overcharged } from './kits/fennick';
 import { HOLLIS_TUNING, brambleOf } from './kits/hollis';
 import { NOBBIN, NOBBIN_TUNING, bombOn, minesOf } from './kits/nobbin';
+import { OTTILIE, OTTILIE_TUNING, lensOn, starsOf } from './kits/ottilie';
 import { abilitiesOf } from './kits';
 import type { Command, Controller, KitId, Slot, Unit } from './types';
 import { TICK_HZ, dist } from './util';
@@ -966,7 +967,7 @@ describe('experimental champions', () => {
 });
 
 describe('bots', () => {
-  for (const [blue, red] of [['arlo', 'tock'], ['tock', 'arlo'], ['maren', 'arlo'], ['tock', 'maren'], ['maren', 'maren'], ['lisha', 'arlo'], ['tock', 'lisha'], ['mabel', 'arlo'], ['lisha', 'mabel'], ['aurelle', 'tock'], ['maren', 'aurelle'], ['gormund', 'arlo'], ['lisha', 'gormund'], ['sable', 'maren'], ['tock', 'sable'], ['pip', 'arlo'], ['gormund', 'pip'], ['hollis', 'arlo'], ['tock', 'hollis'], ['nobbin', 'arlo'], ['tock', 'nobbin']] as const) {
+  for (const [blue, red] of [['arlo', 'tock'], ['tock', 'arlo'], ['maren', 'arlo'], ['tock', 'maren'], ['maren', 'maren'], ['lisha', 'arlo'], ['tock', 'lisha'], ['mabel', 'arlo'], ['lisha', 'mabel'], ['aurelle', 'tock'], ['maren', 'aurelle'], ['gormund', 'arlo'], ['lisha', 'gormund'], ['sable', 'maren'], ['tock', 'sable'], ['pip', 'arlo'], ['gormund', 'pip'], ['hollis', 'arlo'], ['tock', 'hollis'], ['nobbin', 'arlo'], ['tock', 'nobbin'], ['ottilie', 'arlo'], ['tock', 'ottilie']] as const) {
     it(`${blue} vs ${red}: both level up and use their abilities`, () => {
       const w = new World(3);
       const a = w.spawnChampion('blue', blue, new BotController(), { summoners: SIGNATURE_SUMMONERS[blue] });
@@ -1866,5 +1867,105 @@ describe('Nobbin', () => {
     run(w, R.life + 0.5);
     expect(minesOf(me).length).toBe(0);
     expect(w.zones.filter((z) => z.kind === 'mine').length).toBe(0);
+  });
+});
+
+describe('Ottilie', () => {
+  const { LENS, Q, W, E, R, STAR } = OTTILIE_TUNING;
+
+  it('Steady Lens settles after standing still, and moving loses it', () => {
+    const { w, me, ctl } = setup('ottilie');
+    run(w, LENS.settle - 0.2);
+    expect(lensOn(me)).toBe(false);
+    run(w, 0.3);
+    expect(lensOn(me)).toBe(true);
+    ctl.queue.push({ type: 'move', to: { x: -10, y: 0 } });
+    run(w, 0.1);
+    expect(lensOn(me)).toBe(true); // a short shuffle doesn't count
+    run(w, 0.3);
+    expect(lensOn(me)).toBe(false);
+  });
+
+  it('Falling Star lands after its delay, with a bullseye, and leaves a Star', () => {
+    const { w, me, cast } = setup('ottilie');
+    const centre = dummy(w, 6);
+    const edge = dummy(w, 6, 1.2);
+    cast(0, 6);
+    run(w, Q.windup + Q.delay - 0.1);
+    expect(lost(centre)).toBe(0);
+    run(w, 0.2);
+    const base = OTTILIE.abilities[0].damage!(1, me);
+    near(lost(centre), base * Q.bullMult);
+    near(lost(edge), base);
+    expect(starsOf(w, me).length).toBe(1);
+    run(w, STAR.life + 0.1);
+    expect(starsOf(w, me).length).toBe(0);
+  });
+
+  it('the lens stretches Falling Star\'s reach', () => {
+    const { w, me, cast } = setup('ottilie');
+    const far = dummy(w, Q.range * LENS.bonus - 0.3);
+    cast(0, far.pos.x); // not settled: lands at Q.range, short of it
+    run(w, Q.windup + Q.delay + 0.1);
+    expect(lost(far)).toBe(0);
+    me.champ!.abilities[0].readyAt = 0;
+    run(w, LENS.settle + 0.1);
+    expect(lensOn(me)).toBe(true);
+    cast(0, far.pos.x);
+    run(w, Q.windup + Q.delay + 0.1);
+    expect(lost(far)).toBeGreaterThan(0);
+  });
+
+  it('Comet Tail passes minions, stops on a champion, and its trail slows', () => {
+    const { w, me, cast } = setup('ottilie');
+    const m = w.spawnMinion('red', 'melee', { x: 3, y: 0 });
+    m.speed = 0;
+    const foe = dummy(w, 7);
+    cast(1, 10);
+    run(w, W.windup + 7 / W.speed + 0.2);
+    expect(m.hp).toBe(m.maxHp);
+    near(lost(foe), OTTILIE.abilities[1].damage!(1, me));
+    expect(starsOf(w, me).some((z) => Math.abs(z.pos.x - 7) < 0.6)).toBe(true);
+    expect(w.status(m, 'slow', me.id)).toBeDefined(); // standing in the trail
+  });
+
+  it('Lens Flare stops at the first enemy, stuns a champion, and quickens her', () => {
+    const { w, me, cast } = setup('ottilie');
+    const foe = dummy(w, 6);
+    cast(2, 10);
+    run(w, E.windup);
+    expect(w.status(me, 'haste', me.id)?.value).toBe(E.haste);
+    run(w, 6 / E.speed + 0.1);
+    near(lost(foe), OTTILIE.abilities[2].damage!(1, me));
+    expect(w.isStunned(foe)).toBe(true);
+    run(w, E.stun);
+    expect(w.isStunned(foe)).toBe(false);
+    // A minion in the way takes it instead (and isn't stunned: only champions are).
+    me.champ!.abilities[2].readyAt = 0;
+    const m = w.spawnMinion('red', 'melee', { x: 3, y: 0 });
+    m.speed = 0;
+    const before = lost(foe);
+    cast(2, 10);
+    run(w, E.windup + 0.4);
+    expect(m.hp).toBeLessThan(m.maxHp);
+    expect(lost(foe) - before).toBeLessThan(5);
+  });
+
+  it('Constellation links her Stars: anyone on a line is hit and stunned', () => {
+    const { w, me, cast } = setup('ottilie');
+    const foe = dummy(w, 6, 0);
+    const off = dummy(w, 2, 3);
+    // Two Stars either side of the foe, then the ultimate.
+    cast(0, 6, -3);
+    run(w, Q.windup + Q.delay + 0.1);
+    me.champ!.abilities[0].readyAt = 0;
+    cast(0, 6, 2.9);
+    run(w, Q.windup + Q.delay + 0.1);
+    const before = lost(foe);
+    cast(3, 6, 2.9);
+    run(w, R.windup + R.warn + 0.1);
+    near(lost(foe) - before, OTTILIE.abilities[3].damage!(1, me));
+    expect(w.isStunned(foe)).toBe(true);
+    expect(w.isStunned(off)).toBe(false);
   });
 });

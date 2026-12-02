@@ -252,6 +252,21 @@ A melee skirmisher who wins in short bursts: hop in, plant a bomb, spark it, hop
 | **Bot vs bot** | About 49% (32 duels a matchup). Strong into the slower melee champions he can out-farm and bomb (Gerrit 81%, Gormund 69%, Tock 66%, Pip 66%); weak into the fast farmers (Mabel 19%, Fennick 22%) and Sable (34%). |
 | **Code** | `src/sim/kits/nobbin.ts`; ability charges (Skip and Sticky Bomb) in `src/sim/world.ts` (`charges`) and `src/ui/abilityBar.ts` |
 
+### Ottilie, the Stargazer
+
+A long-range artillery mage with no dash: deadly while she stands still, with a stun to keep divers off her. A snowy-owl seer in an indigo hood lined with constellations, with a brass astrolabe on her chest (Meshy model).
+
+| | |
+|---|---|
+| **Passive: Steady Lens** | Standing still for 1s settles her lens: her abilities reach 30% further until she moves (a 0.2s shuffle doesn't count; casting doesn't). Her astrolabe glints while it's on, so both players can see it. |
+| **Q: Falling Star** | Marks a circle (radius 1.8) up to 10 away (13 with the lens). After 0.8s a star lands there; 50% more damage right at the centre. Minions take 140% (it's her wave clear), and each one it kills refunds 10 mana. It leaves a **Star** for 4s. |
+| **W: Comet Tail** | A slow comet up to 11 away (14 with the lens) that passes through minions and stops at the first champion. Its trail slows enemies 35% for 2.5s, and it leaves a Star where it stops. |
+| **E: Lens Flare** | A fast, narrow beam of starlight up to 8 away (10.4 with the lens) that stops at the first enemy: a little damage, and a champion is **stunned for 0.75s**. Casting it gives her 25% move speed for 1.5s (16s cooldown, falling to 12s). Minions block it. |
+| **R: Constellation** | Calls one more Star up to 12 away (its landing hits a circle of radius 1.5, so it works with no Stars down), then links her Stars within 16 (up to 5, in the order they fell). After 0.5s the lines flare: enemies on a line or a Star take damage, and champions are stunned for 1s. |
+| **Bot** | Lens Flares a diver (then runs), or a clear target to set up a sure Falling Star; Constellations when a Star sits near the enemy, they're pinned, or they're below half health; leads Falling Star by its delay; Comet Tails within reach; backs out of the enemy's attack reach (artillery, not a brawler); stands still to settle when they're just out of range; and drops Falling Star on the wave where it will finish minions. |
+| **Bot vs bot** | About 47% (32 duels a matchup), nearly every game decided on CS. Strong into Tock (75%), Maren and Aurelle (72%); weak into Sable (13%, who catches her), Lisha (16%) and Fennick (25%). |
+| **Code** | `src/sim/kits/ottilie.ts`; the live, lens-stretched aim indicator is `AbilityDef.liveAim` |
+
 Marked units (Lisha's marks, Arlo's Rune Flare) wear a pulsing ring and a floating petal in the marker's colour.
 
 Crowd control: **root** (no walking, dashing or blinking), **stun** (nothing, and it interrupts wind-ups), **shields** (absorb damage first, shown white on health bars) and **pulls**. **Unstoppable** units ignore all of it. A cast pressed during another wind-up or dash is buffered for 0.4s, so combos like E→W don't drop keys.

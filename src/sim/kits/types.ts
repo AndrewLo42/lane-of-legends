@@ -42,6 +42,8 @@ export interface AbilityDef {
   /** Seconds rooted before `cast` runs. */
   castTime: number;
   aim: Aim;
+  /** The indicator right now, if it changes with the champion's state (Ottilie's Steady Lens stretches her reach). */
+  liveAim?: (self: Unit) => Aim;
   /**
    * Unit-targeted abilities: the enemy this cast would hit when aimed at `at`, or undefined. With
    * no valid target the cast doesn't start (no mana or cooldown spent).

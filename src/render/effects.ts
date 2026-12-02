@@ -289,6 +289,33 @@ export class EffectsView {
       warn.name = 'warn';
       warn.position.y = 0.04;
       g.add(bomb, warn);
+    } else if (z.kind === 'star') {
+      // Ottilie's Star: a small four-pointed sparkle standing just off the ground, slowly turning, with a
+      // pale ring so both players can count them (Constellation links them).
+      const hand = new THREE.Group();
+      hand.name = 'hand';
+      hand.position.y = 0.45;
+      const spark = new THREE.Shape();
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const r = i % 2 === 0 ? 0.42 : 0.1;
+        if (i === 0) spark.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else spark.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      const face = new THREE.Mesh(new THREE.ShapeGeometry(spark), mat(0xf2f6ff, 0.95));
+      const face2 = face.clone();
+      face2.rotation.y = Math.PI / 2;
+      hand.add(face, face2);
+      const floor = ringShape(z.radius, z.radius, mat(0x9bb8ff, 0.18));
+      floor.position.y = 0.03;
+      const rim = ringShape(z.radius, 0.06, mat(0xcfdcff, 0.7));
+      rim.position.y = 0.04;
+      g.add(hand, floor, rim);
+    } else if (z.kind === 'trail') {
+      // A piece of Comet Tail's trail: a soft blue patch; the pieces overlap into a streak.
+      const patch = ringShape(z.radius, z.radius, mat(0x7fa6ff, 0.28));
+      patch.position.y = 0.03;
+      g.add(patch);
     } else if (z.kind === 'net') {
       // Fennick's Snare Shot: a rope net spread on the ground, weighted at the edge, with a ring
       // counting down to the root.
@@ -587,6 +614,49 @@ export class EffectsView {
         add(r, 0.4, (k) => {
           fade(r, 0.95)(k);
           r.scale.setScalar(1.6 - k * 0.7);
+        });
+        break;
+      }
+      // ---- Ottilie ----
+      case 'starfall': {
+        // A star landing: a white streak dropping from the sky, a flash, and a ring of starlight rolling out.
+        const radius = fx.radius ?? 1.6;
+        const streak = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.02, 4, 8, 1, true), basic(0xeaf1ff, 0.9));
+        add(streak, 0.18, (k) => {
+          fade(streak, 0.9)(k);
+          streak.position.y = 0.06 + 2 + (1 - k) * 4;
+        });
+        const flash = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.45, 12, 8), basic(0xffffff, 0.85));
+        flash.position.y = 0.4;
+        add(flash, 0.2, fade(flash, 0.85));
+        const ring = ringShape(radius, 0.18, basic(0x9bb8ff, 0.9));
+        add(ring, 0.45, (k) => {
+          fade(ring, 0.9)(k);
+          ring.scale.setScalar(0.3 + k * 0.8);
+        });
+        break;
+      }
+      case 'starline': {
+        // Constellation: a glowing line between two Stars, flaring and fading.
+        const g = new THREE.Group();
+        g.rotation.y = -(fx.dir ?? 0);
+        const glowLine = lineShape(fx.radius ?? 4, 1.1, basic(0x7fa6ff, 0.55));
+        const core = lineShape(fx.radius ?? 4, 0.22, basic(0xffffff, 0.95));
+        core.position.y = 0.01;
+        g.add(glowLine, core);
+        add(g, 0.5, (k) => {
+          fade(glowLine, 0.55)(k);
+          fade(core, 0.95)(k);
+        });
+        break;
+      }
+      case 'glint': {
+        // Steady Lens settling: a quick flare off her astrolabe.
+        const flare = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), basic(0xffffff, 0.95));
+        flare.position.y = 0.9;
+        add(flare, 0.3, (k) => {
+          fade(flare, 0.95)(k);
+          flare.scale.setScalar(0.4 + k * 1.4);
         });
         break;
       }

@@ -29,6 +29,7 @@ export const MODELS = {
   champ_lumen: 'Lumen.glb',
   champ_hollis: 'Hollis.glb', // not built yet: he plays as a placeholder (experimental)
   champ_nobbin: 'Nobbin.glb',
+  champ_ottilie: 'Ottilie.glb',
 } as const;
 export type ModelName = keyof typeof MODELS;
 

@@ -272,6 +272,51 @@ function championPlaceholder(u: Unit, teamMat: THREE.Material) {
     g.add(body, scarf, head, ...ears, goggles, pack);
     return g;
   }
+  if (u.champ!.kit === 'ottilie') {
+    // Ottilie: a small round owl in a midnight-blue star-sewn robe with a team-coloured collar, big round eyes,
+    // little ear tufts, and a brass telescope as long as she is.
+    const feather = new THREE.MeshStandardMaterial({ color: 0x9a7a5a, roughness: 0.85, flatShading: true });
+    const robeMat = new THREE.MeshStandardMaterial({ color: 0x1e2a5a, roughness: 0.8, flatShading: true });
+    const robe = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.0, 10), robeMat);
+    robe.position.y = 0.5;
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), feather);
+    body.scale.set(1, 1.1, 1);
+    body.position.y = 1.0;
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 6, 16), teamMat);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = 1.2;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), feather);
+    head.position.y = 1.55;
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0xffe08a, emissive: 0xffc840, emissiveIntensity: 0.4 });
+    const pupil = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
+    const eyes = [-1, 1].flatMap((side) => {
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), eyeMat);
+      e.position.set(0.3, 1.6, side * 0.14);
+      const p = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), pupil);
+      p.position.set(0.4, 1.6, side * 0.14);
+      return [e, p];
+    });
+    const tufts = [-1, 1].map((side) => {
+      const t = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.25, 5), feather);
+      t.position.set(0, 1.92, side * 0.2);
+      t.rotation.x = side * 0.4;
+      return t;
+    });
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.14, 5), new THREE.MeshStandardMaterial({ color: 0xd8a040 }));
+    beak.rotation.z = -Math.PI / 2;
+    beak.position.set(0.38, 1.5, 0);
+    const stars = [[0.4, 0.55, 0.2], [0.35, 0.3, -0.25], [0.25, 0.8, -0.35]].map(([x, y, z]) => {
+      const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.05), new THREE.MeshBasicMaterial({ color: 0xe8eeff }));
+      s.position.set(x, y, z);
+      return s;
+    });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 0.75, roughness: 0.3 });
+    const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 1.3, 10).rotateZ(Math.PI / 2), brass);
+    scope.position.set(0.55, 1.3, 0.35);
+    scope.rotation.z = 0.25;
+    g.add(robe, body, collar, head, ...eyes, ...tufts, beak, ...stars, scope);
+    return g;
+  }
   if (u.champ!.kit === 'lumen') {
     // Lumen: a candle-saint in long cream robes with a team-coloured stole, a soft face, and a lit candle in her hands.
     const cloth = new THREE.MeshStandardMaterial({ color: 0xf1e6cf, roughness: 0.85, flatShading: true });

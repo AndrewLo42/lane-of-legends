@@ -322,6 +322,24 @@ export function buildMissile(m: Missile): MissileLook {
       add(g, weights);
       return { height: 1.15, trail: { color: 0xc9b98a, width: 0.2, life: 0.12 }, animate: (t) => { g.rotation.z = t * 8; weights.rotation.x = t * 8; } };
     },
+    // Ottilie's autos: a small mote of starlight with a pale twinkle.
+    mote: () => {
+      const core = add(new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), basic(0xeaf1ff)), glow(0x9bb8ff, 0.8));
+      return { height: 1.1, trail: { color: 0x9bb8ff, width: 0.1, life: 0.12 }, animate: (t) => (core.rotation.y = t * 12) };
+    },
+    // Ottilie's Comet Tail: a bright icy head with a long blue tail (the slowing trail on the ground is a zone).
+    comet: () => {
+      const head = add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.26, 1), basic(0xf2f6ff)), glow(0x7fa6ff, 2.2));
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.4, 10, 1, true).rotateZ(Math.PI / 2), basic(0x9bb8ff, 0.45));
+      tail.position.x = -0.75;
+      add(tail);
+      return { height: 1.0, trail: { color: 0x7fa6ff, width: 0.45, life: 0.35 }, animate: (t) => (head.rotation.x = t * 6) };
+    },
+    // Ottilie's Lens Flare: a thin white-gold beam of focused starlight.
+    glare: () => {
+      add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 6).rotateZ(Math.PI / 2), basic(0xffffff)), glow(0xfff2b0, 1.4));
+      return { height: 1.3, trail: { color: 0xfff2b0, width: 0.18, life: 0.1 } };
+    },
     // Hollis's Crook: the curled wooden head of a shepherd's crook, on a line back to him.
     crook: () => {
       const wood = lit(0x8a6038, { roughness: 0.75 });

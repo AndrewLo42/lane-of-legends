@@ -270,3 +270,74 @@ The opponent's choice is whether to burn down the toad or dive past him onto the
 - **Open questions:**
   - Ranged champions can pass the bomb back from their full attack range. Should Hot Potato need the attacker within 3 units?
   - Should Boot on a champion carrying a bomb also reset the bomb's sparks, or keep them?
+
+## Ottilie, the Stargazer
+
+**Status:** built and in the roster, with a Meshy model (a snowy-owl seer, concept `f24e430b`; no telescope prop, since her arms are wings: the lens glints off her astrolabe). See `src/sim/kits/ottilie.ts` and the README. Built as specced below; the open questions took their defaults (the lens extends abilities only, Stars are always visible, Constellation stuns). Decided while building: Comet Tail's trail is a row of small zones dropped behind the comet as it flies; Constellation stuns champions only (minions take the damage); her Stars and trail vanish when she dies. First bot pass: about 2%. Her stars hit few champions (bots step out of a 1s telegraph), she traded basic attacks up close and lost, and Falling Star softened minions without finishing them. Balance pass: health 600 (+88), AD 54 (+3.1); Falling Star 90–270 (+60% AD), a 0.8s delay and radius 1.8, 150% to minions with a 10-mana refund per minion it kills; Constellation's called Star hits a radius of 1.5; her bot keeps out of the enemy's reach and drops stars where they'll finish minions. Bot vs bot then about 44% over 32 duels a matchup, nearly all on CS. **E reworked:** Take Wing (a flutter that landed settled) became **Lens Flare**, a fast beam that stops at the first enemy and stuns a champion for 0.75s, and gives her 25% move speed for 1.5s (60 mana, 16–12s). She has no dash now; the stun is her answer to divers. That took her to 54%; a slower Lens Flare (14–10s to 16–12s) barely moved it, so Falling Star's minion bonus came down to 140%. Bot vs bot now about 47%. The roster's first true long-range artillery mage. Maren and Mabel reach 9, but they fight at mid range. Ottilie wants to sit well behind her wave and drop things on you from 10–13 away.
+
+**Pitch.** A small, round owl astronomer in a midnight-blue robe sewn with silver stars, with a brass telescope nearly as long as she is. She doesn't fight you, she *observes* you: plants her feet, lines up the lens, and the sky does the rest. Dangerous while she's settled, helpless once you reach her.
+
+**Stats (ranged, attack range 5.5; small and squishy):** health 560 (+82 per level), mana 400 (+50), mana regen 2.8, attack damage 50 (+2.8), attack interval 0.85s (+1.5% attack speed per level), move speed 6.3, radius 0.55. Her attack is a little mote of starlight.
+
+### Passive: Steady Lens
+- Standing still for 1s settles her lens: her abilities get **+30% range** while she stays put. Casting doesn't unsettle her, but moving does (after a 0.2s grace, so small shuffles don't count).
+- While it's on, her telescope glints, a bright flare everyone can see. The enemy always knows when she's at full reach.
+- It extends abilities only, not her basic attack.
+
+### Q: Falling Star
+- **Cost / cooldown:** 55 mana; 7 / 6.5 / 6 / 5.5 / 5s.
+- Marks a circle (radius 1.6) up to 10 away (13 with the lens). After **1s** a star lands there for 80 / 120 / 160 / 200 / 240 (+50% AD).
+- **Bullseye:** a unit within 0.6 of the centre takes 50% more.
+- Minions take 75%, so it softens waves without clearing them alone.
+- The star stays where it landed as a glowing **Star** for 4s (see Constellation).
+- How it differs from Maren's Tide Surge: a longer wait, a longer reach, and a reward for precision (the bullseye) rather than a slow.
+
+### W: Comet Tail
+- **Cost / cooldown:** 70 mana; 12 / 11.25 / 10.5 / 9.75 / 9s.
+- A slow comet (speed 12, width 0.9) flies in a line up to 11 (14 with the lens). It passes through minions and stops at the first champion, dealing 70 / 110 / 150 / 190 / 230 (+40% AD).
+- It leaves a **trail** behind it for 2.5s. Enemies in the trail are slowed by 35%.
+- Where the comet stops (on a champion, or at the end of its range), it leaves a Star.
+- The trail is her lane-cutter: comet across the lane, then Falling Star on whichever side they step to.
+
+### E: Lens Flare
+- **Cost / cooldown:** 60 mana; 16 / 15 / 14 / 13 / 12s.
+- She focuses a beam of starlight through her telescope: a fast, narrow skillshot up to 8 away (10.4 with the lens) that stops at the first enemy. 50 / 80 / 110 / 140 / 170 (+30% AD), and a champion is **stunned for 0.75s**.
+- Casting it gives her 25% move speed for 1.5s, hit or miss. Running breaks the lens, so she chooses between getting away and staying settled.
+- Her answer to divers (stun, then walk off), and her setup for a sure Falling Star. Standing behind your minions blocks it.
+- (Originally **Take Wing**, a 4-unit flutter that landed her already settled; replaced so she has a stun instead of a dash.)
+
+### R: Constellation
+- **Cost / cooldown:** 100 mana; 100 / 80s (two ranks).
+- She calls one more Star at a point up to 12 away (15 with the lens). Then every Star of hers within 16 of her (up to 5, oldest first) links up in the order they fell, drawing glowing lines between them.
+- After a 0.5s warning the lines flare. Enemies on any line, or on a Star, take 150 / 250 (+60% AD) and are **stunned for 1s**. A unit is hit at most once per cast.
+- With a single Star it's just a circle hit. The more she's set up, the bigger the web.
+
+### How the duel plays
+- **Early:** she sits behind her wave, settles, and pokes with Falling Star. Each bullseye is a big chunk. She's weak at last-hitting under pressure, so she trades CS for health leads.
+- **Mid:** Comet Tail cuts off the path back to the enemy's wave. Stars pile up where she's been landing them, so the lane slowly fills with a pattern.
+- **To close:** with two or three Stars down around the enemy, Constellation turns the board into a cage: a stun, then a full-range Falling Star on the stunned target.
+
+### Counterplay
+- **Make her move:** any pressure that forces her to step loses the lens, and her ranges shrink by a quarter. Walking at her is the answer.
+- **Read the glint:** her telescope flare says when she's at full reach. Step back out of it.
+- **The 1s wait:** Falling Star is easy to sidestep if you're watching. The bullseye only lands on someone standing still.
+- **Count her Stars:** Constellation only cages you if Stars are near you. Walk away from the pattern before she casts.
+- **Hide behind your wave:** minions block Lens Flare. Once it's spent she has nothing to stop a dive but her trail's slow.
+
+### Notes for building it
+- **Steady Lens:** a new status (`lens`), granted after 1s of no movement and removed on movement past the grace. Range bonuses read it in the cast path (aim range × 1.3).
+- **Falling Star:** reuses the delayed circle hit (as Maren's Q) plus a bullseye check. Its Star is a new zone kind (`star`) with an owner, a birth tick and a 4s life.
+- **Comet Tail:** a projectile (`spawnProjectile`) that drops `trail` zone segments as it flies (or one long line zone, cut to its length on impact), plus a Star where it stops.
+- **Constellation:** gather the caster's Stars, sort by birth tick, and hit-test each unit against the line segments (point-to-segment distance ≤ 0.6) and the Star circles. Everything is deterministic and fits the 30 Hz sim. Online snapshots already carry zones.
+- **Bot:**
+  - Hold still behind the wave to settle before casting, unless the enemy is within 6.
+  - Falling Star the enemy's predicted position (`aimAfter` with 1s), preferring targets that are attacking or last-hitting (standing still).
+  - Comet Tail between the enemy and their wave or tower.
+  - Lens Flare a melee champion closing inside 4, then walk off on the speed boost.
+  - Constellation when 2+ Stars sit within 3 of the enemy, or as a finisher.
+  - Kiting would help her a lot; no bot does it well yet (also noted for Corvin).
+- **Model:** Meshy, a small round owl in a star-sewn robe and spectacles. The telescope is a hand prop built in Blender (as Fennick's bow is), so it stays crisp and can carry the glint. Stars, trails and constellation lines are three.js effects (soft additive sprites and line segments).
+- **Open questions:**
+  - Should Steady Lens also extend her basic attack range, so she can farm safely from further back?
+  - Should Stars be visible to the enemy from the moment they land (fairer) or only when she starts Constellation (scarier)? The spec above shows them always.
+  - Is a 1s stun on every line too strong in a 1v1? The fallback is a root.
